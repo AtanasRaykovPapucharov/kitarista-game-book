@@ -55,7 +55,7 @@ const items = computed(() =>
 )
 // the trail: every chapter number links back to that chapter, read-only
 const trail = computed(() =>
-  (save.value?.trail ?? []).slice(-14).map((key, i, all) => ({
+  (save.value?.trail ?? []).map((key, i, all) => ({
     key,
     n: sectionNumber(key),
     now: i === all.length - 1,

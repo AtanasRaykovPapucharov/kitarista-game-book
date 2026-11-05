@@ -159,7 +159,8 @@ export function enterSection(state, key, viaEffects = []) {
   s.resolved = null
   s.duel = null
   s.missionNews = []
-  s.trail = [...s.trail, target].slice(-60)
+  // the whole path, from the first chapter to here
+  s.trail = [...s.trail, target]
   s.lastChanges = [...changes, ...applyEffects(s, section.effects)]
 
   if (outOfInspiration(s) && !section.ending) return enterSection(s, SILENCE)

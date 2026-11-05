@@ -12,6 +12,7 @@ import {
   sanitizeConfig,
   seededConfig,
   fileToAvatarImage,
+  avatarSrc,
 } from './avatar'
 
 /* Build a face from parts, or upload a picture.
@@ -51,19 +52,68 @@ watch(open, (isOpen) => {
   config.value = sanitizeConfig(saved?.kind === 'built' ? saved.config : null, seed.value)
 })
 
+/* Every change can be taken back, so trying things costs nothing. */
+const history = ref([])
+const remember = () => {
+  history.value.push({ config: config.value, image: image.value })
+  if (history.value.length > 40) history.value.shift()
+}
+function undo() {
+  const last = history.value.pop()
+  if (!last) return
+  config.value = last.config
+  image.value = last.image
+}
+
 function set(part, value) {
+  remember()
   image.value = null // choosing a part means building, not the photo
   config.value = { ...config.value, [part]: value }
 }
 
+/** A different choice for one part only, so a face can be nudged, not redone. */
+function rollPart(part) {
+  remember()
+  image.value = null
+  const list = AVATAR_OPTIONS[part]
+  const others = list.filter((v) => v !== config.value[part])
+  const value = others[Math.floor(Math.random() * others.length)] ?? list[0]
+  config.value = { ...config.value, [part]: value }
+}
+
 function surprise() {
+  remember()
   image.value = null
   config.value = randomConfig()
 }
 
 function reset() {
+  remember()
   image.value = null
   config.value = seededConfig(seed.value)
+}
+
+/** Save the face as a picture, to use elsewhere. */
+async function download() {
+  const src = avatarSrc(draft.value, seed.value)
+  try {
+    const img = new Image()
+    img.decoding = 'sync'
+    await new Promise((ok, no) => {
+      img.onload = ok
+      img.onerror = no
+      img.src = src
+    })
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 512
+    canvas.getContext('2d').drawImage(img, 0, 0, 512, 512)
+    const a = document.createElement('a')
+    a.href = canvas.toDataURL('image/png')
+    a.download = `${seed.value}-avatar.png`
+    a.click()
+  } catch {
+    $q.notify({ message: t('avatar.downloadFailed'), color: 'warning', position: 'top' })
+  }
 }
 
 async function upload(e) {
@@ -107,9 +157,25 @@ const optionLabel = (part, value, i) =>
       <q-card-section class="ab-body">
         <div class="ab-preview">
           <UserAvatar :avatar="draft" :size="148" :alt="t('avatar.preview')" />
+          <p class="ab-sizes">
+            <UserAvatar :avatar="draft" :seed="seed" :size="34" />
+            <UserAvatar :avatar="draft" :seed="seed" :size="22" />
+            <span>{{ t('avatar.sizes') }}</span>
+          </p>
           <div class="ab-preview-actions">
             <button type="button" class="gb-btn gb-btn--small" @click="surprise">
               <q-icon name="casino" size="18px" class="q-mr-xs" />{{ t('avatar.surprise') }}
+            </button>
+            <button
+              type="button"
+              class="gb-btn gb-btn--small"
+              :disabled="!history.length"
+              @click="undo"
+            >
+              <q-icon name="undo" size="18px" class="q-mr-xs" />{{ t('avatar.undo') }}
+            </button>
+            <button type="button" class="gb-btn gb-btn--small" @click="download">
+              <q-icon name="download" size="18px" class="q-mr-xs" />{{ t('avatar.download') }}
             </button>
             <button
               type="button"
@@ -143,6 +209,15 @@ const optionLabel = (part, value, i) =>
               <span v-if="g.parts.length > 1" class="ab-part-label">{{
                 t(`avatar.parts.${part}`)
               }}</span>
+              <button
+                type="button"
+                class="ab-dice"
+                :aria-label="t('avatar.rollPart', { part: t(`avatar.parts.${part}`) })"
+                :title="t('avatar.rollPart', { part: t(`avatar.parts.${part}`) })"
+                @click="rollPart(part)"
+              >
+                <q-icon name="casino" size="16px" />
+              </button>
               <div class="ab-options" role="radiogroup" :aria-label="t(`avatar.parts.${part}`)">
                 <button
                   v-for="(value, i) in AVATAR_OPTIONS[part]"
@@ -213,6 +288,34 @@ const optionLabel = (part, value, i) =>
   position: sticky;
   top: 0;
   align-self: start;
+}
+
+.ab-dice {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 6px;
+  border: 1px solid var(--gb-rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gb-muted);
+  cursor: pointer;
+}
+
+.ab-dice:hover,
+.ab-dice:focus-visible {
+  border-color: var(--gb-accent);
+  color: var(--gb-accent);
+}
+
+.ab-sizes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--gb-muted);
 }
 
 .ab-preview-actions {

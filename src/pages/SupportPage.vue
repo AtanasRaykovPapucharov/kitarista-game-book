@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar, copyToClipboard } from 'quasar'
 import {
@@ -26,19 +27,37 @@ const $q = useQuasar()
 // ]
 
 /* sharing the book is support too */
+/* Sharing has three steps, because each one can be refused: the share sheet
+   needs a secure page and a real tap, the clipboard needs permission, and if
+   both say no the link is shown so it can be copied by hand. */
+const shareLink = ref('')
+
 async function share() {
   const url = window.location.origin
   const data = { title: t('support.share.title'), text: t('support.share.text'), url }
-  try {
-    if (navigator.share) await navigator.share(data)
-    else {
-      await copyToClipboard(url)
-      $q.notify({ message: t('support.share.copied'), color: 'positive' })
+  shareLink.value = ''
+
+  if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+    try {
+      await navigator.share(data)
+      return
+    } catch (e) {
+      if (e?.name === 'AbortError') return // the reader closed the sheet
     }
-  } catch {
-    // the reader closed the share sheet – nothing to do
   }
+
+  try {
+    await copyToClipboard(url)
+    $q.notify({ message: t('support.share.copied'), color: 'positive', position: 'top' })
+    return
+  } catch {
+    /* the browser blocks the clipboard – show the link instead */
+  }
+
+  shareLink.value = url
 }
+
+const selectLink = (e) => e.target.select()
 
 // const teacherMail = () =>
 //   `mailto:?subject=${encodeURIComponent(t('support.teacher.subject'))}&body=${encodeURIComponent(
@@ -150,6 +169,17 @@ async function copy(value) {
           </button>
 
           <span>{{ t('support.share.hint') }}</span>
+        </li>
+
+        <li v-if="shareLink" class="gb-support__link">
+          <label for="share-link">{{ t('support.share.manual') }}</label>
+          <input
+            id="share-link"
+            :value="shareLink"
+            readonly
+            @focus="selectLink"
+            @click="selectLink"
+          />
         </li>
 
         <!-- <li>

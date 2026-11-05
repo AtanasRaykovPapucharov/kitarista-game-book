@@ -327,6 +327,7 @@ export default {
     },
     freeTitle: 'Without money',
     share: {
+      manual: 'Copy the link yourself:',
       button: 'Share the book',
       hint: 'Send it to someone who plays – or wants to start.',
       title: 'Kitarista – While You Listen to the Stars',
@@ -586,6 +587,11 @@ export default {
     updated: 'Last updated: October 2026.',
   },
   avatar: {
+    undo: 'Undo',
+    download: 'Save as a picture',
+    downloadFailed: 'The picture could not be saved. Try again.',
+    rollPart: 'Something else for “{part}”',
+    sizes: 'This is how it looks in the menu',
     title: 'Your avatar',
     change: 'Change avatar',
     preview: 'Avatar preview',

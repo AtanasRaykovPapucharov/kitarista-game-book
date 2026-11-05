@@ -1073,6 +1073,22 @@ body.body--dark .q-page-container .q-card--dark {
   margin: 0 0 10px;
 }
 
+.gb-support__link {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 4px !important;
+}
+
+.gb-support__link input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--gb-rule);
+  border-radius: 10px;
+  background: var(--gb-surface);
+  color: var(--gb-ink);
+  font: inherit;
+}
+
 .gb-support__free {
   display: flex;
   flex-direction: column;
