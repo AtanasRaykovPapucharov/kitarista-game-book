@@ -72,7 +72,8 @@ export default defineConfig((ctx) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: ['i18n', 'axios', 'game'],
+    // axios is not used anywhere, so it is not booted: 50 KB less to download
+    boot: ['i18n', 'game'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],
@@ -81,12 +82,12 @@ export default defineConfig((ctx) => {
     extras: [
       // 'ionicons-v4',
       // 'mdi-v7',
-      'fontawesome-v7',
+      // 'fontawesome-v7', // not used: its fonts and CSS were a third of the first load
       // 'eva-icons',
       // 'themify',
       // 'line-awesome',
 
-      'roboto-font', // optional, you are not bound to it
+      // 'roboto-font', // the app uses Alegreya; Roboto was 125 KB for nothing
       'material-icons', // optional, you are not bound to it
     ],
 

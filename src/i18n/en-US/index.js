@@ -140,6 +140,7 @@ export default {
     darkness: 'How much of you belongs to the voice. High Darkness makes the shadows stronger.',
   },
   play: {
+    loadingText: 'Opening the book…',
     testMusicHelp:
       'Music move: a right answer makes the test easier (+2 to the target); a wrong one makes it harder (−1).',
     testMusicHit: 'The music move helped: +2 to the target.',

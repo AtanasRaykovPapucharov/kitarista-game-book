@@ -10,7 +10,8 @@ import { soundOn, toggleSound, volume, setVolume, cues } from '@/game/sound'
 import NarratorControls from '@/components/NarratorControls.vue'
 import UserAvatar from '@/components/avatar/UserAvatar.vue'
 import MissionBanner from '@/components/game/MissionBanner.vue'
-import logo from '@/assets/logo.png'
+// a 256 px copy: the logo is never shown larger, and the original is 1 MB
+import logo from '@/assets/logo.webp'
 
 const { t } = useI18n()
 const $q = useQuasar()

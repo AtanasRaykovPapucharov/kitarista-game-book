@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useRoute, useRouter } from 'vue-router'
@@ -22,8 +22,10 @@ import MissionCard from 'src/components/game/MissionCard.vue'
 import MissionResult from 'src/components/game/MissionResult.vue'
 import { SECTION_ILLUSTRATIONS, ILLUSTRATIONS_AT_END } from 'src/story/illustrations'
 import { SECTIONS, sectionNumber } from 'src/story/book'
+import { ensureStory } from 'src/story/content'
 import { ENDINGS, DARKNESS_MAX } from 'src/story/book'
 import { useSettingsStore } from 'src/stores/settings-store'
+import { useAuthStore } from 'src/stores/auth-store'
 import { cues } from 'src/game/sound'
 
 const { t } = useI18n()
@@ -31,8 +33,9 @@ const $q = useQuasar()
 const router = useRouter()
 const route = useRoute()
 const game = useGameStore()
-const { title, paragraphs, choiceText } = useStory()
+const { ready, title, paragraphs, choiceText } = useStory()
 const settings = useSettingsStore()
+const auth = useAuthStore()
 
 /* What the narrator reads: the title, the text, then (optionally) the choices. */
 function narration() {
@@ -58,6 +61,9 @@ const pageClass = computed(() => ({
 
 // readingIndex 0 is the title; paragraphs start at 1
 const readingParagraph = computed(() => readingIndex.value - 1)
+
+// the story text is a separate download; start it as soon as the book opens
+watchEffect(() => ensureStory(settings.locale, auth.grammar))
 
 const save = computed(() => game.save)
 
@@ -135,6 +141,8 @@ onBeforeUnmount(() => {
             {{ title(key, save) }}
           </h1>
         </header>
+
+        <p v-if="!ready" class="gb-note" role="status">{{ t('play.loadingText') }}</p>
 
         <p v-if="revisiting" class="gb-revisit" role="status">
           {{ t('play.revisiting', { n: sectionNumber(revisiting) }) }}

@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 import { useSettingsStore } from 'src/stores/settings-store'
 import { useAuthStore } from 'src/stores/auth-store'
-import { storyContent } from 'src/story/content'
+import { storyContent, storyReady, storyVersion } from 'src/story/content'
 import { applyCast, castFor } from 'src/story/cast'
 
 /* =====================================================
@@ -45,7 +45,15 @@ export function useStory() {
   // the settings store owns the app language (vue-i18n runs in legacy mode)
   const settings = useSettingsStore()
   const auth = useAuthStore()
-  const content = computed(() => storyContent(settings.locale, auth.grammar))
+  // storyVersion makes the text recompute when the edition lands (PlayPage asks for it)
+  const content = computed(() => {
+    storyVersion.value
+    return storyContent(settings.locale, auth.grammar)
+  })
+  const ready = computed(() => {
+    storyVersion.value
+    return storyReady(settings.locale, auth.grammar)
+  })
   const gender = computed(() => auth.grammar)
 
   const cast = computed(() => castFor(settings.locale, auth.grammar))
@@ -55,6 +63,7 @@ export function useStory() {
 
   return {
     content,
+    ready,
     gender,
     cast,
     fmt,

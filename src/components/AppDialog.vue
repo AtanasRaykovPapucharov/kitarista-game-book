@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import logo from '@/assets/logo.png'
+// a 256 px copy: the logo is never shown larger, and the original is 1 MB
+import logo from '@/assets/logo.webp'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
