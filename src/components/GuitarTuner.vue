@@ -348,13 +348,25 @@ const needleAngle = computed(() => {
 })
 
 /* ---------- Audio ---------- */
-const MIN_FREQ = 60
-const MAX_FREQ = 1000
-const SILENCE_RMS = 0.01
-const YIN_THRESHOLD = 0.15
+/* A plucked string is loud, steady and strongly periodic. Room noise, voices
+   and mains hum are none of those, so each of them is filtered out below. */
+const MIN_FREQ = 70 // under the low E (82 Hz), above mains hum
+const MAX_FREQ = 1100 // above the highest fretted note in tuning range
+const SILENCE_RMS = 0.012
+const YIN_THRESHOLD = 0.12
+const MIN_CLARITY = 0.9 // how periodic the sound must be to count as a string
+const LOUD_ENOUGH = 0.02 // a plucked string is clearly louder than a quiet room
+const STABLE_FRAMES = 3 // frames within STABLE_CENTS before it is believed
+const STABLE_CENTS = 45
+const NEAR_STRING_CENTS = 350 // a string being tuned is still near its pitch
 const FRAME_MS = 40
 const HOLD_MS = 1200
 const IN_TUNE_HOLD_MS = 800
+
+let steady = [] // the last few frames, to be sure the note is held
+
+let highPass = null
+let lowPass = null
 
 let audioCtx = null
 let stream = null
@@ -382,7 +394,7 @@ function detectPitch(buffer, sampleRate) {
   let rms = 0
   for (let i = 0; i < buffer.length; i++) rms += buffer[i] * buffer[i]
   rms = Math.sqrt(rms / buffer.length)
-  if (rms < SILENCE_RMS) return -1
+  if (rms < SILENCE_RMS) return null
 
   const minLag = Math.floor(sampleRate / MAX_FREQ)
   const maxLag = Math.min(
@@ -413,7 +425,7 @@ function detectPitch(buffer, sampleRate) {
       break
     }
   }
-  if (tau === -1) return -1
+  if (tau === -1) return null
 
   let refined = tau
   if (tau > 1 && tau < maxLag) {
@@ -423,7 +435,37 @@ function detectPitch(buffer, sampleRate) {
     const denom = s0 + s2 - 2 * s1
     if (denom !== 0) refined = tau + (s0 - s2) / (2 * denom)
   }
-  return sampleRate / refined
+  return { freq: sampleRate / refined, clarity: 1 - cmnd[tau], rms }
+}
+
+const centsBetween = (a, b) => 1200 * Math.log2(a / b)
+
+/**
+ * Is this really a string? It has to be clearly periodic, clearly louder than
+ * the room, steady for a few frames, and near one of the strings being tuned.
+ */
+function accepted(got) {
+  if (!got || got.clarity < MIN_CLARITY || got.rms < LOUD_ENOUGH) {
+    steady = []
+    return -1
+  }
+  const { freq } = got
+  if (freq < MIN_FREQ || freq > MAX_FREQ) {
+    steady = []
+    return -1
+  }
+  const nearest = strings.value[nearestString(freq)]?.freq
+  if (nearest && Math.abs(centsBetween(freq, nearest)) > NEAR_STRING_CENTS) {
+    steady = []
+    return -1
+  }
+  if (steady.length && Math.abs(centsBetween(freq, steady[steady.length - 1])) > STABLE_CENTS) {
+    steady = [freq]
+    return -1
+  }
+  steady.push(freq)
+  if (steady.length > STABLE_FRAMES) steady.shift()
+  return steady.length >= STABLE_FRAMES ? freq : -1
 }
 
 function nearestString(f) {
@@ -459,8 +501,9 @@ function loop(t) {
   if (now < muteUntil) return
 
   analyser.getFloatTimeDomainData(timeBuffer)
-  const f = detectPitch(timeBuffer, audioCtx.sampleRate)
+  const got = detectPitch(timeBuffer, audioCtx.sampleRate)
 
+  const f = accepted(got)
   if (f > 0) {
     // A jump of more than a semitone usually means a new string: restart smoothing
     if (history.length && Math.abs(1200 * Math.log2(f / history[history.length - 1])) > 100)
@@ -500,7 +543,19 @@ async function start() {
     source = ctx.createMediaStreamSource(stream)
     analyser = ctx.createAnalyser()
     analyser.fftSize = 4096
-    source.connect(analyser)
+    /* Only the guitar's own range reaches the detector: mains hum and footsteps
+       below it, hiss and sibilants above it, are filtered away first. */
+    highPass = ctx.createBiquadFilter()
+    highPass.type = 'highpass'
+    highPass.frequency.value = 65
+    highPass.Q.value = 0.7
+    lowPass = ctx.createBiquadFilter()
+    lowPass.type = 'lowpass'
+    lowPass.frequency.value = 1400
+    lowPass.Q.value = 0.7
+    source.connect(highPass)
+    highPass.connect(lowPass)
+    lowPass.connect(analyser)
 
     timeBuffer = new Float32Array(analyser.fftSize)
     yinBuffer = new Float32Array(Math.ceil(ctx.sampleRate / MIN_FREQ) + 2)
@@ -523,6 +578,10 @@ async function start() {
 function stop() {
   cancelAnimationFrame(rafId)
   source?.disconnect()
+  highPass?.disconnect()
+  lowPass?.disconnect()
+  highPass = null
+  lowPass = null
   stream?.getTracks().forEach((track) => track.stop())
   source = null
   stream = null
@@ -568,6 +627,7 @@ function setMode(m) {
 watch(tuningId, () => {
   tuned.value = new Set()
   detectedIndex.value = 0
+  steady = []
   history = []
   inTuneSince = 0
 })
