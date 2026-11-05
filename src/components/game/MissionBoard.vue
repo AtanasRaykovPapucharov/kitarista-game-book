@@ -1,6 +1,9 @@
 <script setup>
+// dates read as they do in each language
+const DATE_TAG = { bg: 'bg-BG', 'en-US': 'en-GB' }
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useSettingsStore } from 'src/stores/settings-store'
 import { useGameStore } from 'src/stores/game-store'
 import { MISSIONS, MISSION_IDS } from 'src/story/missions'
 import { EXERCISES } from 'src/story/exercises'
@@ -8,7 +11,8 @@ import { EXERCISES } from 'src/story/exercises'
 /* Every mission in the book, in one place: the ones you have, the ones
    you finished, and the ones the book hasn't given you yet. So a mission
    can always be found again, whatever the adventure took you past. */
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const settings = useSettingsStore()
 const game = useGameStore()
 
 const state = (id) =>
@@ -22,7 +26,7 @@ const rows = computed(() =>
 )
 const doneCount = computed(() => rows.value.filter((r) => r.state === 'done').length)
 const playedOn = (id) => game.profile.realPlayed?.[id]
-const date = (iso) => new Date(iso).toLocaleDateString(locale.value)
+const date = (iso) => new Date(iso).toLocaleDateString(DATE_TAG[settings.locale] ?? settings.locale)
 </script>
 
 <template>

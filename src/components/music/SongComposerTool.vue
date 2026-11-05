@@ -496,7 +496,12 @@ const positions = computed(() =>
         :class="{ 'is-now': at >= 0 && Math.floor(at / 4) === i }"
       >
         <p class="composer__bar-num">{{ t('composer.bar', { n: i + 1 }) }}</p>
-        <select v-model="prog[i]" class="composer__select" @change="playChord(prog[i])">
+        <select
+          v-model="prog[i]"
+          class="composer__select"
+          :aria-label="t('composer.barChord', { n: i + 1 })"
+          @change="playChord(prog[i])"
+        >
           <option v-for="o in chordChoices" :key="o" :value="o">{{ o }}</option>
         </select>
         <ChordDiagram :chord="c" />

@@ -1,6 +1,9 @@
 <script setup>
+// dates read as they do in each language
+const DATE_TAG = { bg: 'bg-BG', 'en-US': 'en-GB' }
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useSettingsStore } from 'src/stores/settings-store'
 import { useQuasar } from 'quasar'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from 'src/stores/auth-store'
@@ -13,15 +16,17 @@ import UserAvatar from 'src/components/avatar/UserAvatar.vue'
 import AvatarBuilder from 'src/components/avatar/AvatarBuilder.vue'
 import AchievementList from 'src/components/game/AchievementList.vue'
 import MissionBoard from 'src/components/game/MissionBoard.vue'
+import StatsPanel from 'src/components/game/StatsPanel.vue'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const settings = useSettingsStore()
 const $q = useQuasar()
 const router = useRouter()
 const auth = useAuthStore()
 const game = useGameStore()
 const { ending } = useStory()
 
-const date = (iso) => new Date(iso).toLocaleDateString(locale.value)
+const date = (iso) => new Date(iso).toLocaleDateString(DATE_TAG[settings.locale] ?? settings.locale)
 const endings = computed(() =>
   Object.entries(ENDINGS).map(([id, meta]) => ({
     id,
@@ -197,6 +202,9 @@ function remove() {
           {{ t('common.cancel') }}
         </button>
       </div>
+
+      <h2 class="gb-subtitle">{{ t('stats2.title') }}</h2>
+      <StatsPanel />
 
       <h2 class="gb-subtitle">{{ t('missions.title') }}</h2>
       <MissionBoard />

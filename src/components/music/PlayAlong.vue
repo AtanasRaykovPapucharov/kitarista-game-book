@@ -108,7 +108,7 @@ watch(heard, (h) => {
       finished.value = true
       stop()
       cues.achievement()
-      emit('done')
+      emit('done', { firstTry: firstTry.value, total: steps.value.length, seconds: seconds.value })
     }
   }, 350)
 })

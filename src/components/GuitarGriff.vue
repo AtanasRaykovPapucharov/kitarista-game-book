@@ -158,7 +158,15 @@ function clearAll() {
         <span class="text-blue-5"> {{ scale }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>
         {{ title }}
       </strong>
-      <q-btn flat dense size="sm" icon="clear_all" @click="clearAll" class="griff-clear-button">
+      <q-btn
+        flat
+        dense
+        size="sm"
+        icon="clear_all"
+        aria-label="Clear the board"
+        @click="clearAll"
+        class="griff-clear-button"
+      >
         <q-tooltip anchor="top right">Clear All</q-tooltip>
       </q-btn>
     </div>

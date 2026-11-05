@@ -1,21 +1,25 @@
 <script setup>
+// dates read as they do in each language
+const DATE_TAG = { bg: 'bg-BG', 'en-US': 'en-GB' }
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useSettingsStore } from 'src/stores/settings-store'
 import { useGameStore } from 'src/stores/game-store'
 import { EXERCISES, EXERCISE_IDS } from 'src/story/exercises'
 import PlayAlong from 'src/components/music/PlayAlong.vue'
 
 /* "Play with me": exercises on the real guitar, through the microphone.
    Open from a book mission (?ex=<id>) or on its own. */
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const settings = useSettingsStore()
 const route = useRoute()
 const router = useRouter()
 const game = useGameStore()
 
 const current = computed(() => (EXERCISES[route.query.ex] ? route.query.ex : null))
 const played = computed(() => game.profile.realPlayed ?? {})
-const date = (iso) => new Date(iso).toLocaleDateString(locale.value)
+const date = (iso) => new Date(iso).toLocaleDateString(DATE_TAG[settings.locale] ?? settings.locale)
 
 function open(id) {
   router.replace({ query: { ex: id } })
@@ -27,8 +31,8 @@ function openNext() {
   open(EXERCISE_IDS[(i + 1) % EXERCISE_IDS.length])
 }
 
-function done() {
-  game.recordRealPlay(current.value)
+function done(run) {
+  game.recordRealPlay(current.value, run)
 }
 </script>
 

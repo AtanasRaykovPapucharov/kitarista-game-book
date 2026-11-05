@@ -1475,6 +1475,7 @@ function allowOnlyDigits(e) {
           <input
             ref="fileInput"
             type="file"
+            aria-label="Import a note sheet"
             accept="application/json,.json"
             hidden
             @change="importJson"

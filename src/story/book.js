@@ -252,6 +252,7 @@ export const SECTIONS = {
   lecture2: {
     effects: [add('luck', 1), flag('listened')],
     choices: [
+      { id: 'hearTritone', to: 'tritoneHeard', requires: { flag: 'know_intervals' } },
       { id: 'ask', to: 'professor' },
       { id: 'viktoria', to: 'viktoria' },
       { id: 'home', to: 'walkHome' },
@@ -871,6 +872,7 @@ export const SECTIONS = {
   oldMiner: { effects: [flag('knows_echo')], next: 'mineEntrance' },
   tunnels: {
     choices: [
+      { id: 'countBeats', to: 'countBeats', requires: { flag: 'know_rhythm' } },
       { id: 'mom', to: 'falseMom' },
       { id: 'listen', to: 'listenTrue' },
       { id: 'glass', to: 'starglassWay', requires: { item: 'starglass' } },
@@ -878,6 +880,12 @@ export const SECTIONS = {
     ],
   },
   shoutName: { effects: [flag('echo_learned'), add('darkness', 1)], next: 'falseMom' },
+  // the echo answers one beat late – countable, if you know how beats are counted
+  countBeats: {
+    effects: [flag('counted_echo'), add('luck', 1)],
+    next: 'foundMite',
+  },
+
   listenTrue: {
     test: {
       stat: 'luck',
@@ -946,6 +954,8 @@ export const SECTIONS = {
         to: 'darkTalk',
         requires: { anyFlag: ['knows_origin', 'saw_dark', 'professor_hint'] },
       },
+      // what the practice room taught opens a door the dice cannot
+      { id: 'answerMode', to: 'answerMode', requires: { flag: 'know_scales' } },
       { id: 'fight', to: 'darkDuel' },
       {
         id: 'play',
@@ -954,6 +964,25 @@ export const SECTIONS = {
       },
     ],
   },
+  // the interval hidden in the signal, heard by someone who knows intervals
+  tritoneHeard: {
+    effects: [flag('knows_the_interval'), flag('professor_hint'), add('skill', 1)],
+    next: 'professor',
+  },
+
+  // answering the Dark in its own mode – only for someone who knows modes
+  answerMode: {
+    effects: [flag('spoke_its_tongue'), flag('dark_understood'), add('inspiration', 2)],
+    choices: [
+      { id: 'fight', to: 'darkDuel' },
+      {
+        id: 'play',
+        to: 'lightEnd',
+        requires: { item: 'feather', counterMin: { song: 3 } },
+      },
+    ],
+  },
+
   darkTalk: {
     effects: [flag('dark_understood')],
     choices: [
@@ -972,6 +1001,7 @@ export const SECTIONS = {
       stamina: 12,
       yieldAfter: 4,
       enemyMods: [
+        { flag: 'spoke_its_tongue', add: -2 },
         { stat: 'darkness' },
         { item: 'feather', add: -1 },
         { flag: 'professor_hint', add: -1 },

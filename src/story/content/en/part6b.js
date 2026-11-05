@@ -49,6 +49,7 @@ export default {
       'The voices are everywhere. They come out of the stone.',
     ],
     choices: {
+      countBeats: 'Count the beats between the calls',
       mom: 'Go towards Mum’s voice',
       listen: 'Stop, close your eyes and search for the warm voice',
       glass: 'Take out the star-glass',

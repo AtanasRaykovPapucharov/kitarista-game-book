@@ -1,13 +1,17 @@
 <script setup>
+// dates read as they do in each language
+const DATE_TAG = { bg: 'bg-BG', 'en-US': 'en-GB' }
 import { useCast } from 'src/game/useCast'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useSettingsStore } from 'src/stores/settings-store'
 import { useGameStore } from 'src/stores/game-store'
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS } from 'src/game/achievements'
 
 /* The guitar achievements, grouped: unlocked ones with their date,
    locked ones with what to do – except secret ones, which stay hidden. */
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const settings = useSettingsStore()
 const game = useGameStore()
 
 const have = computed(() => game.profile.achievements ?? {})
@@ -16,7 +20,7 @@ const percent = computed(() => Math.round((count.value / ACHIEVEMENTS.length) * 
 const groups = computed(() =>
   ACHIEVEMENT_GROUPS.map((g) => ({ key: g, items: ACHIEVEMENTS.filter((a) => a.group === g) })),
 )
-const date = (iso) => new Date(iso).toLocaleDateString(locale.value)
+const date = (iso) => new Date(iso).toLocaleDateString(DATE_TAG[settings.locale] ?? settings.locale)
 // names for texts that mention the protagonist or the friend
 const names = useCast()
 </script>

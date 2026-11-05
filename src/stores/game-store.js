@@ -25,6 +25,15 @@ const emptyProfile = () => ({
   songs: [],
   achievements: {},
   realPlayed: {}, // exercises played on the real guitar – a skill, kept across adventures
+  /* What the reader has actually done, for their own eyes only (Profile).
+     Nothing leaves the device; it is here to show progress, not to grade. */
+  stats: {
+    practice: {}, // chords / intervals / scales / tuning / rhythm / reading: how many found
+    moves: { right: 0, wrong: 0 }, // music moves in duels and tests
+    duels: { won: 0, lost: 0, rounds: 0 },
+    coach: {}, // per exercise: { runs, bestFirstTry, bestSeconds }
+    days: [], // the days something was practised, newest last
+  },
 })
 const MAX_SONGS = 30
 
@@ -145,13 +154,83 @@ export const useGameStore = defineStore('game', {
       this.commit(engine.resolveRoll(this.save))
     },
     duelRound(opts) {
+      if (opts && 'bonus' in opts) this.musicMove(opts.bonus > 0)
+      const before = this.save?.duel
       this.commit(engine.duelRound(this.save, opts))
+      const st = this.statsBase()
+      st.duels = { ...st.duels, rounds: st.duels.rounds + 1 }
+      if (before && !this.save?.duel) {
+        const won = this.save?.resolved?.success ?? this.save?.lastDuelWon
+        st.duels = {
+          ...st.duels,
+          won: st.duels.won + (won ? 1 : 0),
+          lost: st.duels.lost + (won ? 0 : 1),
+        }
+      }
+      this.persist()
+    },
+
+    /* ---------- what the reader has done (their own statistics) ---------- */
+
+    /** Makes sure the record exists, and marks today as a day of practice. */
+    statsBase() {
+      const st = (this.profile.stats ??= {
+        practice: {},
+        moves: { right: 0, wrong: 0 },
+        duels: { won: 0, lost: 0, rounds: 0 },
+        coach: {},
+        days: [],
+      })
+      st.practice ??= {}
+      st.moves ??= { right: 0, wrong: 0 }
+      st.duels ??= { won: 0, lost: 0, rounds: 0 }
+      st.coach ??= {}
+      st.days ??= []
+      const today = new Date().toISOString().slice(0, 10)
+      if (st.days.at(-1) !== today) st.days = [...st.days, today].slice(-400)
+      return st
+    },
+
+    /** Something was found in the practice room: a chord, an interval, a scale… */
+    noteFound(topic) {
+      if (!this.userId || !topic) return
+      const st = this.statsBase()
+      st.practice = { ...st.practice, [topic]: (st.practice[topic] ?? 0) + 1 }
+      this.persist()
+    },
+
+    /** A music move in a duel or a test. */
+    musicMove(right) {
+      if (!this.userId) return
+      const st = this.statsBase()
+      st.moves = {
+        right: st.moves.right + (right ? 1 : 0),
+        wrong: st.moves.wrong + (right ? 0 : 1),
+      }
+      this.persist()
+    },
+
+    /** One exercise finished in "Play with me". */
+    coachRun(id, { firstTry = 0, total = 0, seconds = 0 } = {}) {
+      if (!this.userId || !id) return
+      const st = this.statsBase()
+      const was = st.coach[id] ?? { runs: 0, bestFirstTry: 0, bestSeconds: 0, total }
+      st.coach = {
+        ...st.coach,
+        [id]: {
+          runs: was.runs + 1,
+          total: total || was.total,
+          bestFirstTry: Math.max(was.bestFirstTry, firstTry),
+          bestSeconds: was.bestSeconds ? Math.min(was.bestSeconds, seconds) : seconds,
+        },
+      }
+      this.persist()
     },
 
     /* ---------- practice-room missions ---------- */
 
     /** An exercise played on the real guitar ("Play with me"). */
-    recordRealPlay(id) {
+    recordRealPlay(id, run) {
       if (!this.userId || !id) return
       this.profile.realPlayed = {
         ...(this.profile.realPlayed ?? {}),
@@ -159,6 +238,7 @@ export const useGameStore = defineStore('game', {
       }
       this.persist()
       this.checkAchievements()
+      this.coachRun(id, run)
       this.missionEvent({ type: 'played', exercise: id })
     },
 
@@ -181,6 +261,20 @@ export const useGameStore = defineStore('game', {
 
     /** Called by the practice tools: { type: 'chord' | 'scale' | 'interval' | 'tuned', … }. */
     missionEvent(event) {
+      // the statistics count every find, mission or not
+      const TOPIC_OF = {
+        chord: 'chords',
+        chordTool: 'chords',
+        interval: 'intervals',
+        scale: 'scales',
+        scaleTool: 'scales',
+        tuned: 'tuning',
+        compas: 'rhythm',
+        sheet: 'reading',
+        composed: 'reading',
+        played: 'guitar',
+      }
+      this.noteFound(TOPIC_OF[event?.type])
       if (!this.save || this.save.status !== 'playing') return
       for (const [id, state] of Object.entries(this.save.missions ?? {})) {
         // a mission counts whether it was marked in Tones or played on the real guitar

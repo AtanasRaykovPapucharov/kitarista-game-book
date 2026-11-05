@@ -290,6 +290,23 @@ body.body--dark .q-page-container .q-card--dark {
   padding: clamp(20px, 5vw, 56px) clamp(18px, 5vw, 40px) 96px;
 }
 
+/* Quasar hides the browser's own ring on its controls, so it is drawn here */
+button.q-btn:focus-visible,
+a.q-btn:focus-visible,
+.q-item:focus-visible,
+.q-tab:focus-visible,
+.q-toggle:focus-within,
+.q-checkbox:focus-within,
+.q-field--focused .q-field__control {
+  outline: 3px solid var(--gb-accent) !important;
+  outline-offset: 2px;
+}
+
+:is(a, button, [role='button'], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--gb-accent) !important;
+  outline-offset: 2px;
+}
+
 .gb :focus-visible {
   outline: 2px solid var(--gb-accent);
   outline-offset: 3px;

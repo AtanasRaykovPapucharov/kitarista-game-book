@@ -134,6 +134,42 @@ export default {
     failure: 'You try, but your mouth says “yes”. The door opens by itself, without a sound.',
   },
 
+  tritoneHeard: {
+    title: 'The interval',
+    text: [
+      'The professor plays the recording again and everyone listens politely – noise, crackle, nothing. But you know how the distances between notes are measured now, and your ears do what you can’t stop them doing: they measure.',
+      'Between the two repeating tones there are six semitones. A tritone. The interval the Middle Ages called “the devil in music” and banned from church song, because it resolves nowhere – it hangs between two places.',
+      '“Sir,” you say, louder than you meant to. “That isn’t noise. That’s an interval. The same one, over and over.”',
+      'The room goes quiet. The professor looks at you for a long moment, then plays the recording again, this time without breathing.',
+      '“Say that again,” he says softly. “Which interval?”',
+    ],
+  },
+
+  countBeats: {
+    title: 'Counting',
+    text: [
+      'You stand still in the dark and do what you taught yourself to do over a sheet of music: you count.',
+      'Mum’s voice calls from the left. One, two, three. It answers itself from the right – but late. Not much. Exactly one beat.',
+      'A real voice doesn’t keep time. A real voice calls when it wants to, not on the beat.',
+      'You turn your back on the one that counts and walk towards the other – the one calling raggedly, out of breath, like a person.',
+    ],
+  },
+
+  answerMode: {
+    title: 'In its own tongue',
+    text: [
+      'The Dark sings. The same melody that has followed you since your birthday – and now, for the first time, you hear what it is.',
+      'It isn’t chaos. Phrygian dominant: a half step up from the root, then a leap. Old Tsanko’s mode, the mode of the old songs, of everything that sounds close and foreign at once.',
+      'You lift the guitar and answer it. In the same mode. Not to fight – to say: I understand you.',
+      'The Dark stops. And in the silence that follows you hear, for the first time, not a threat but something else: surprise. Perhaps relief.',
+      '“No one has ever answered me,” it says. And it sounds less enormous.',
+    ],
+    choices: {
+      fight: 'Strike anyway – but now you know who it is',
+      play: 'Play your own song',
+    },
+  },
+
   finalDream: {
     title: 'The Dark',
     text: [
@@ -158,6 +194,7 @@ export default {
       },
     ],
     choices: {
+      answerMode: 'Answer it in its own mode',
       ask: '“What do you want?”',
       fight: 'Stand up to the Dark',
       play: 'Hold the feather tight and play your own song to the Dark',

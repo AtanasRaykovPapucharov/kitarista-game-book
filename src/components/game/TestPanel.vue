@@ -25,6 +25,7 @@ const heading = computed(() =>
 )
 
 function roll(bonus = 0) {
+  if (bonus) game.musicMove(bonus > 0)
   asking.value = false
   rolling.value = true
   cues.dice(2)

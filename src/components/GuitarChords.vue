@@ -291,7 +291,7 @@ watch(
       />
       <q-separator vertical class="q-mx-sm" size="2px" />
       <label class="q-pt-sm q-pr-sm">m</label>
-      <q-toggle dense size="xs" v-model="minor" />
+      <q-toggle dense size="xs" v-model="minor" aria-label="Minor" />
       <q-separator vertical class="q-mx-sm" size="2px" />
       <q-option-group
         v-model="sus"

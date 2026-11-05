@@ -828,15 +828,34 @@ onBeforeUnmount(() => {
         placeholder="Untitled compás"
         class="col fc-title"
         input-class="text-h6 text-grey-2"
+        aria-label="Name of the compás sheet"
       />
-      <q-btn flat dense round icon="undo" color="grey-5" :disable="!canUndo" @click="undo">
+      <q-btn
+        flat
+        dense
+        round
+        icon="undo"
+        aria-label="Undo"
+        color="grey-5"
+        :disable="!canUndo"
+        @click="undo"
+      >
         <q-tooltip>Undo</q-tooltip>
       </q-btn>
-      <q-btn flat dense round icon="redo" color="grey-5" :disable="!canRedo" @click="redo">
+      <q-btn
+        flat
+        dense
+        round
+        icon="redo"
+        aria-label="Redo"
+        color="grey-5"
+        :disable="!canRedo"
+        @click="redo"
+      >
         <q-tooltip>Redo</q-tooltip>
       </q-btn>
 
-      <q-btn flat dense round icon="settings" color="grey-5">
+      <q-btn flat dense round icon="settings" aria-label="Settings" color="grey-5">
         <q-tooltip>Sound and practice</q-tooltip>
         <q-menu anchor="bottom right" self="top right">
           <div class="fc-menu q-pa-md">
@@ -962,7 +981,7 @@ onBeforeUnmount(() => {
         </q-menu>
       </q-btn>
 
-      <q-btn flat dense round icon="more_vert" color="grey-5">
+      <q-btn flat dense round icon="more_vert" aria-label="More" color="grey-5">
         <q-menu anchor="bottom right" self="top right">
           <q-list dense style="min-width: 210px">
             <q-item v-close-popup clickable @click="copyAsText">
@@ -992,6 +1011,7 @@ onBeforeUnmount(() => {
       <input
         ref="fileInput"
         type="file"
+        aria-label="Import a compás sheet"
         accept="application/json,.json"
         hidden
         @change="importJson"
@@ -1122,6 +1142,7 @@ onBeforeUnmount(() => {
         round
         size="sm"
         :icon="editingPattern ? 'check' : 'edit'"
+        :aria-label="editingPattern ? 'Done' : 'Edit beat labels and length'"
         :color="editingPattern ? 'blue-5' : 'grey-6'"
         @click="editingPattern = !editingPattern"
       >
@@ -1161,6 +1182,7 @@ onBeforeUnmount(() => {
             round
             size="sm"
             icon="repeat_one"
+            aria-label="Loop only this compás"
             :color="loopBar === b ? 'blue-5' : 'grey-7'"
             @click="toggleLoop(b)"
           >
@@ -1168,7 +1190,15 @@ onBeforeUnmount(() => {
               loopBar === b ? 'Stop looping this compás' : 'Loop only this compás'
             }}</q-tooltip>
           </q-btn>
-          <q-btn flat dense round size="sm" icon="more_horiz" color="grey-6">
+          <q-btn
+            flat
+            dense
+            round
+            size="sm"
+            icon="more_horiz"
+            color="grey-6"
+            aria-label="More for this compás"
+          >
             <q-menu dark anchor="bottom right" self="top right">
               <q-list dense dark style="min-width: 190px">
                 <q-item>

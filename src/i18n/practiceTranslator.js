@@ -12,6 +12,14 @@
 
 const BG = {
   // ---------- general ----------
+  'Turn the neck': 'Завърти грифа',
+  'Clear the board': 'Изчисти грифа',
+  More: 'Още',
+  'More for this compás': 'Още за този компас',
+  'Name of the compás sheet': 'Име на листа с компаси',
+  'Import a compás sheet': 'Импортирай лист с компаси',
+  'Import a note sheet': 'Импортирай нотен лист',
+  Minor: 'Минор',
   Add: 'Добави',
   Cancel: 'Отказ',
   Clear: 'Изчисти',

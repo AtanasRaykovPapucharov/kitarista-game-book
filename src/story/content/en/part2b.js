@@ -31,6 +31,7 @@ export default {
       'The professor takes off his glasses and wipes them for a long time. “The universe is expanding faster and faster. It was born from nothing and strives to return to it. Once something has been created, nothing is more natural than for it to disappear.” A pause, longer than it should be. “Unless it finds a way to stay. Thank you.”',
     ],
     choices: {
+      hearTritone: 'Listen to the signal itself – you know that interval',
       ask: 'Go up to the professor after the lecture',
       viktoria: 'Find {friend} at break',
       home: 'Go home',
@@ -77,7 +78,9 @@ export default {
 
   invite: {
     title: 'If…',
-    text: ['You take a breath. “I… play. Guitar. There’s a concert at the end of the month, and if…”'],
+    text: [
+      'You take a breath. “I… play. Guitar. There’s a concert at the end of the month, and if…”',
+    ],
     success:
       '“I’ll come,” ‹she says|he says› before you can finish – and stops, as if ‹she|he› had heard something behind your words. “I leave the next day. So it’ll be the last thing I hear here. Make it good.”',
     failure:

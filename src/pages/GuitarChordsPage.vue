@@ -50,6 +50,7 @@ const onChordSelect = (notes) => {
             dense
             flat
             :icon="!horizMode ? 'swap_horiz' : 'swap_vert'"
+            aria-label="Turn the neck"
             @click="leftNeck = !leftNeck"
           />
         </div>
