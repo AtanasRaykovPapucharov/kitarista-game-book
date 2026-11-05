@@ -896,6 +896,11 @@ export default {
     tuning: 'Струната по-висока ли е, или по-ниска от еталона?',
   },
   coach: {
+    openNamed: 'празна струна {string} ({open})',
+    atNamed: 'струна {string} ({open}), прагче {fret}',
+    jumpTo: 'Към нота {n}: {note}',
+    nextExercise: 'Следващото упражнение',
+    retry: 'Опитай пак с микрофона',
     hearAll: 'Чуй упражнението',
     stopDemo: 'Спри',
     prev: 'Предишна нота',

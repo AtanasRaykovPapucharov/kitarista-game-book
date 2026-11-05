@@ -21,6 +21,12 @@ function open(id) {
   router.replace({ query: { ex: id } })
 }
 
+/** The one after this, wrapping round to the first. */
+function openNext() {
+  const i = EXERCISE_IDS.indexOf(current.value)
+  open(EXERCISE_IDS[(i + 1) % EXERCISE_IDS.length])
+}
+
 function done() {
   game.recordRealPlay(current.value)
 }
@@ -39,7 +45,7 @@ function done() {
             {{ t('coach.all') }}
           </button>
         </div>
-        <PlayAlong :id="current" @done="done" />
+        <PlayAlong :id="current" :key="current" @done="done" @next="openNext" />
       </section>
 
       <section v-else>

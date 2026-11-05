@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MiniFretboard from 'src/components/claude/MiniFretboard.vue'
 import { EXERCISES } from 'src/story/exercises'
@@ -11,7 +11,7 @@ import { playNote, cues } from 'src/game/sound'
 /* One exercise on the real guitar: note after note, the app listens
    and moves on when it hears the right one. Emits done(). */
 const props = defineProps({ id: { type: String, required: true } })
-const emit = defineEmits(['done'])
+const emit = defineEmits(['done', 'next'])
 
 const { t } = useI18n()
 const { listening, error, heard, level, start, stop } = useListener()
@@ -21,10 +21,12 @@ const index = ref(0)
 const finished = ref(false)
 const current = computed(() => steps.value[index.value])
 const nameOf = (midi) => NOTE_NAMES[midi % 12]
+const OPEN = [64, 59, 55, 50, 45, 40] // string 1 (high E) … 6 (low E)
+const openName = (string) => NOTE_NAMES[OPEN[string - 1] % 12]
 const where = (s) =>
   s.fret === 0
-    ? t('coach.open', { string: s.string })
-    : t('coach.at', { string: s.string, fret: s.fret })
+    ? t('coach.openNamed', { string: s.string, open: openName(s.string) })
+    : t('coach.atNamed', { string: s.string, open: openName(s.string), fret: s.fret })
 
 /* ---------- how it is going ---------- */
 const tries = ref(0) // wrong notes heard for the current target
@@ -113,7 +115,31 @@ watch(heard, (h) => {
 
 function restart() {
   resetRun()
+  if (!listening.value) start()
 }
+
+/** Jump straight to a note of the exercise. */
+function goTo(i) {
+  if (finished.value) resetRun()
+  index.value = i
+  tries.value = 0
+  lastWrong = null
+  advancedAt = Date.now()
+  playNote(steps.value[i].midi)
+}
+
+/* The microphone is the whole point here, so it starts by itself. The browser
+   only asks once per site; if it refuses, the button below tries again. */
+onMounted(() => {
+  start()
+})
+
+watch(
+  () => props.id,
+  () => {
+    if (!listening.value) start()
+  },
+)
 
 function go(d) {
   if (finished.value) return
@@ -161,20 +187,29 @@ const heardText = computed(() => {
 <template>
   <section class="play-along" :aria-label="t(`missions.list.${id}.title`)">
     <ol class="pa-steps" :aria-label="t('coach.steps')">
-      <li
-        v-for="(s, i) in steps"
-        :key="i"
-        :class="{ 'is-done': i < index || finished, 'is-now': i === index && !finished }"
-      >
-        <q-icon v-if="i < index || finished" name="check" size="14px" />
-        {{ nameOf(s.midi) }}
+      <li v-for="(s, i) in steps" :key="i">
+        <button
+          type="button"
+          :class="{ 'is-done': i < index || finished, 'is-now': i === index && !finished }"
+          :aria-current="i === index && !finished ? 'step' : undefined"
+          :title="t('coach.jumpTo', { note: nameOf(s.midi), n: i + 1 })"
+          @click="goTo(i)"
+        >
+          <q-icon v-if="i < index || finished" name="check" size="14px" />
+          {{ nameOf(s.midi) }}
+        </button>
       </li>
     </ol>
 
     <template v-if="!finished">
       <div class="pa-target">
         <p class="pa-label">{{ t('coach.playNow', { n: index + 1, total: steps.length }) }}</p>
-        <p class="pa-note">{{ nameOf(current.midi) }}</p>
+        <p class="pa-note">
+          {{ nameOf(current.midi) }}
+          <span v-if="listening" class="pa-ear" :title="t('coach.listening')" aria-hidden="true">
+            <q-icon name="graphic_eq" size="22px" />
+          </span>
+        </p>
         <p class="pa-where">{{ where(current) }}</p>
         <div class="pa-board">
           <MiniFretboard :positions="[{ string: current.string, fret: current.fret }]" />
@@ -210,7 +245,9 @@ const heardText = computed(() => {
 
       <div class="pa-mic">
         <button v-if="!listening" type="button" class="gb-btn gb-btn--primary" @click="start">
-          <q-icon name="mic" size="18px" class="q-mr-xs" />{{ t('coach.start') }}
+          <q-icon name="mic" size="18px" class="q-mr-xs" />{{
+            error ? t('coach.retry') : t('coach.start')
+          }}
         </button>
         <template v-else>
           <div class="pa-meter" aria-hidden="true">
@@ -245,7 +282,14 @@ const heardText = computed(() => {
         <p class="pa-done-stats">
           {{ t('coach.summary', { first: firstTry, total: steps.length, seconds }) }}
         </p>
-        <button type="button" class="gb-link" @click="restart">{{ t('coach.again') }}</button>
+        <p class="pa-done-actions">
+          <button type="button" class="gb-btn gb-btn--small" @click="restart">
+            <q-icon name="replay" size="16px" class="q-mr-xs" />{{ t('coach.again') }}
+          </button>
+          <button type="button" class="gb-btn gb-btn--small" @click="emit('next')">
+            <q-icon name="skip_next" size="16px" class="q-mr-xs" />{{ t('coach.nextExercise') }}
+          </button>
+        </p>
       </div>
     </div>
   </section>
@@ -267,27 +311,71 @@ const heardText = computed(() => {
   list-style: none;
 }
 
-.pa-steps li {
+/* the notes of the exercise: no outline – where you are is shown by
+   colour and a soft background instead */
+.pa-steps button {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   min-width: 2.6em;
   justify-content: center;
   padding: 3px 10px;
-  border: 1.5px solid var(--gb-rule);
+  border: none;
   border-radius: 999px;
-  font-weight: 600;
+  background: transparent;
   color: var(--gb-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.pa-steps li.is-now {
-  border-color: var(--gb-accent);
+.pa-steps button:hover,
+.pa-steps button:focus-visible {
+  background: var(--gb-hover);
   color: var(--gb-ink);
 }
 
-.pa-steps li.is-done {
-  border-color: var(--gb-good);
+.pa-steps button.is-now {
+  background: var(--gb-accent);
+  color: var(--gb-paper);
+}
+
+.pa-steps button.is-done {
   color: var(--gb-good);
+}
+
+.pa-ear {
+  margin-left: 10px;
+  color: var(--gb-accent);
+  animation: pa-ear 1.4s ease-in-out infinite;
+}
+
+@keyframes pa-ear {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-ear {
+    animation: none;
+  }
+}
+
+.pa-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0 !important;
+}
+
+/* the chips themselves are plain list items; the button inside carries the look */
+.pa-steps li {
+  display: inline-flex;
 }
 
 .pa-target {

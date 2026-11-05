@@ -903,6 +903,11 @@ export default {
     tuning: 'Is the string higher or lower than the reference?',
   },
   coach: {
+    openNamed: 'open string {string} ({open})',
+    atNamed: 'string {string} ({open}), fret {fret}',
+    jumpTo: 'Go to note {n}: {note}',
+    nextExercise: 'Next exercise',
+    retry: 'Try the microphone again',
     hearAll: 'Hear the exercise',
     stopDemo: 'Stop',
     prev: 'Previous note',
