@@ -1,4 +1,5 @@
 <script setup>
+import { onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGameStore } from 'src/stores/game-store'
 import { MISSIONS } from 'src/story/missions'
@@ -6,6 +7,10 @@ import { MISSIONS } from 'src/story/missions'
 /* Back in the book: what the finished mission gave, plainly. */
 const { t } = useI18n()
 const game = useGameStore()
+
+/* Seen is enough: leaving the page clears the notice, so the green banner
+   doesn't greet the reader again in the practice room. */
+onBeforeUnmount(() => game.dismissMissionNews())
 const statOf = (id) => MISSIONS[id].reward[0].stat
 </script>
 

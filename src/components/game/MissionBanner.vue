@@ -11,11 +11,55 @@ import { EXERCISES } from 'src/story/exercises'
 const { t } = useI18n()
 const route = useRoute()
 const game = useGameStore()
-// the reader can put the banner away; it comes back on the next visit
-const hidden = ref(false)
+/* The banner lives in the layout, so it outlives a page change. Closing it
+   must therefore hide only this mission on this tool – not every banner for
+   the rest of the visit. */
+const hidden = ref('')
+const hideKey = computed(() => `${route.path}:${shown.value ?? done.value[0] ?? ''}`)
+const isHidden = computed(() => hidden.value === hideKey.value)
+const hide = () => {
+  hidden.value = hideKey.value
+}
+// leaving the tool and coming back brings the banner back
+watch(
+  () => route.path,
+  () => {
+    hidden.value = ''
+  },
+)
 
 const playing = computed(() => game.save?.status === 'playing')
-const done = computed(() => (playing.value ? game.missionNews.filter((id) => MISSIONS[id]) : []))
+// a finished mission is reported where it was done: in the practice room,
+// never over the book – there the result card says it
+const TOOL_PATHS = new Set([...Object.values(MISSIONS).map((m) => m.tool), '/coach'])
+const onTool = computed(() => TOOL_PATHS.has(route.path))
+/* Once the reader has seen "mission complete" here and gone back to the book,
+   the green banner is done with: the book's result card takes over. The set
+   lives outside the component, which the layout keeps alive across pages. */
+const SEEN_KEY = 'kitarista-mission-news-seen'
+const readSeen = () => {
+  try {
+    return new Set(JSON.parse(sessionStorage.getItem(SEEN_KEY) || '[]'))
+  } catch {
+    return new Set()
+  }
+}
+const seenHere = ref(readSeen())
+const rememberSeen = (ids) => {
+  const next = new Set([...seenHere.value, ...ids])
+  seenHere.value = next
+  try {
+    sessionStorage.setItem(SEEN_KEY, JSON.stringify([...next]))
+  } catch {
+    /* no session storage – it still works until the page is reloaded */
+  }
+}
+const done = computed(() =>
+  playing.value && onTool.value
+    ? game.missionNews.filter((id) => MISSIONS[id] && !seenHere.value.has(id))
+    : [],
+)
+const markSeen = () => rememberSeen(done.value)
 const active = computed(() =>
   playing.value
     ? Object.entries(game.save.missions ?? {})
@@ -50,7 +94,7 @@ const statOf = (id) => MISSIONS[id].reward[0].stat
 </script>
 
 <template>
-  <div v-if="!hidden && (done.length || shown)" class="mission-banner-wrap">
+  <div v-if="!isHidden && (done.length || shown)" class="mission-banner-wrap">
     <section
       v-for="id in done"
       :key="`done-${id}`"
@@ -71,15 +115,10 @@ const statOf = (id) => MISSIONS[id].reward[0].stat
           t('missions.unlocked', { topic: t(`missions.topics.${MISSIONS[id].topic}`) })
         }}</span>
       </div>
-      <router-link to="/play" class="gb-btn gb-btn--primary mission-banner__back">
+      <router-link to="/play" class="gb-btn gb-btn--primary mission-banner__back" @click="markSeen">
         <q-icon name="auto_stories" size="18px" class="q-mr-xs" />{{ t('missions.back') }}
       </router-link>
-      <button
-        type="button"
-        class="mission-banner__x"
-        :aria-label="t('common.close')"
-        @click="hidden = true"
-      >
+      <button type="button" class="mission-banner__x" :aria-label="t('common.close')" @click="hide">
         <q-icon name="close" size="20px" />
       </button>
     </section>
@@ -105,12 +144,7 @@ const statOf = (id) => MISSIONS[id].reward[0].stat
       <router-link to="/play" class="gb-btn mission-banner__back">
         <q-icon name="auto_stories" size="18px" class="q-mr-xs" />{{ t('missions.back') }}
       </router-link>
-      <button
-        type="button"
-        class="mission-banner__x"
-        :aria-label="t('common.close')"
-        @click="hidden = true"
-      >
+      <button type="button" class="mission-banner__x" :aria-label="t('common.close')" @click="hide">
         <q-icon name="close" size="20px" />
       </button>
     </section>
