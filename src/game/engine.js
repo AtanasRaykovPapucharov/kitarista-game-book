@@ -480,7 +480,7 @@ export function useItem(state, id) {
 
 /* ---------- validation of old saves ---------- */
 export function isValidSave(save) {
-  return (
+  return !!(
     save &&
     save.version === SAVE_VERSION &&
     typeof save.section === 'string' &&

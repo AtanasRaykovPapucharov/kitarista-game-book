@@ -272,7 +272,7 @@ const BG = {
   'Open E': 'Отворен E',
   'Open G': 'Отворен G',
   'Start tuning': 'Започни настройването',
-  'Press start': 'Натисни „Старт“',
+  'Press start': 'Натисни „Започни“',
   'Pluck a string': 'Дръпни струна',
   'In tune': 'Настроена',
   'Tune up': 'Опъни (по-високо)',

@@ -24,6 +24,10 @@ jobs:
       - name: Lint (ESLint)
         run: npx eslint -c ./eslint.config.js "./src*/**/*.{js,cjs,mjs,vue}"
 
+      # the rules of the game: dice, duels, missions, items, word forms
+      - name: Test the engine
+        run: npm test
+
       # every section reachable, no dead ends, all text in both languages,
       # the "вие" edition up to date, missions and pictures in place
       - name: Check the story

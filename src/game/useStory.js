@@ -3,6 +3,7 @@ import { useSettingsStore } from 'src/stores/settings-store'
 import { useAuthStore } from 'src/stores/auth-store'
 import { storyContent, storyReady, storyVersion } from 'src/story/content'
 import { applyCast, castFor } from 'src/story/cast'
+import { applyGender } from 'src/story/forms'
 
 /* =====================================================
    Story text for the current language, with the small
@@ -13,21 +14,6 @@ import { applyCast, castFor } from 'src/story/cast'
      { ifFlag | ifNotFlag | ifItem, text } → shown when true
 ===================================================== */
 
-const GENDER_FORM = /\[([^[\]|]*(?:\|[^[\]|]*)+)\]/g
-const FORM_INDEX = { m: 0, f: 1, n: 2, p: 3 }
-
-/**
- * Picks one form from "[m|f|n]" or "[m|f|n|p]".
- * Plural falls back to the neutral form where a word has no plural sense
- * (nouns such as "дете"); anything else missing falls back to the first.
- */
-export function applyGender(text, form) {
-  const i = FORM_INDEX[form] ?? 0
-  return text.replace(GENDER_FORM, (m, body) => {
-    const forms = body.split('|')
-    return forms[i] ?? (form === 'p' ? forms[2] : undefined) ?? forms[0]
-  })
-}
 
 function interpolate(text, save) {
   return text.replace(/\{(\w+)\}/g, (m, key) => String(save?.counters?.[key] ?? m))
@@ -40,6 +26,8 @@ function paragraphVisible(p, save) {
   if (p.ifItem) return (save?.items?.[p.ifItem] ?? 0) > 0
   return true
 }
+
+export { applyGender }
 
 export function useStory() {
   // the settings store owns the app language (vue-i18n runs in legacy mode)
