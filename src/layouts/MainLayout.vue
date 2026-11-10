@@ -55,6 +55,7 @@ const navItems = [
   { to: '/chords', label: 'nav.chords', icon: 'image_aspect_ratio' },
   { to: '/scales', label: 'nav.scales', icon: 'line_axis' },
   { to: '/composer', label: 'nav.composer', icon: 'edit_note' },
+  { to: '/drums', label: 'nav.drums', icon: 'album' },
   { to: '/notes', label: 'nav.notes', icon: 'library_music' },
   { to: '/compas', label: 'nav.compas', icon: 'explore' },
   { to: '/tuner', label: 'nav.tuner', icon: 'tune' },

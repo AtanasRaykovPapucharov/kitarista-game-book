@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { DRUMS } from './drums'
 import { createAudioContext, stringBuffer } from 'src/components/music/guitarSynth'
 import { voiceChord } from 'src/components/claude/music'
 import { KEYS, readJson, writeJson } from 'src/services/storage'
@@ -379,6 +380,68 @@ export const cues = {
    than the cues, but still soft. They skip the once() throttle. */
 
 /** One guitar note; `cents` nudges it sharp or flat. */
+/* ---------- drums ---------- */
+
+/** One drum, now. Used when a pad is tapped. */
+export function playDrum(id, opts = {}) {
+  play((dest, t0) => DRUMS[id]?.play(ctx, dest, t0, opts))
+}
+
+/**
+ * A drum machine that keeps its own time.
+ *
+ * `onStep(i)` is called as each step is heard, `rowsAt(i)` returns what to
+ * play on step i: [{ id, gain, tune, decay }]. Steps are scheduled a little
+ * ahead of time, which is the only way to stay in time in a browser.
+ * Returns { stop, setBpm, running }.
+ */
+export function drumMachine({ steps = 16, bpm = 100, swing = 0, rowsAt, onStep = () => {} }) {
+  const dest = out()
+  if (!dest) return null
+  const AHEAD = 0.12 // seconds of music scheduled in advance
+  let step = 0
+  let nextTime = ctx.currentTime + 0.06
+  let tempo = bpm
+  let timer = null
+  const drawn = []
+
+  const stepSeconds = (i) => {
+    const beat = 60 / tempo / 4 // a sixteenth
+    // swing lengthens the even steps and shortens the odd ones
+    return i % 2 === 0 ? beat * (1 + swing) : beat * (1 - swing)
+  }
+
+  function tick() {
+    while (nextTime < ctx.currentTime + AHEAD) {
+      const at = nextTime
+      const i = step
+      for (const row of rowsAt(i) ?? []) {
+        DRUMS[row.id]?.play(ctx, dest, at, row)
+      }
+      drawn.push({ i, at })
+      nextTime += stepSeconds(i)
+      step = (step + 1) % steps
+    }
+    // tell the screen about steps as they are actually heard
+    while (drawn.length && drawn[0].at <= ctx.currentTime) onStep(drawn.shift().i)
+    timer = setTimeout(tick, 25)
+  }
+
+  tick()
+  return {
+    stop() {
+      clearTimeout(timer)
+      timer = null
+    },
+    setBpm(value) {
+      tempo = Math.max(40, Math.min(220, value))
+    },
+    get running() {
+      return timer !== null
+    },
+  }
+}
+
 export function playNote(midi, { cents = 0, delay = 0, gain = 0.4 } = {}) {
   play((dest, t) => pluck(dest, t + delay, midi, gain, cents))
 }

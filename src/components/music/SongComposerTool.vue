@@ -6,7 +6,8 @@ import { useGameStore } from 'src/stores/game-store'
 import ChordDiagram from 'src/components/claude/ChordDiagram.vue'
 import MiniFretboard from 'src/components/claude/MiniFretboard.vue'
 import { NOTE_NAMES, SCALES } from './toneAnalysis'
-import { cues, playChord, playNote } from 'src/game/sound'
+import { cues, playChord, playDrum, playNote } from 'src/game/sound'
+import { DRUM_PATTERNS, savedDrumKit, savedKits } from 'src/game/drums'
 import { copyNotes, markPending } from './notation'
 
 /* The Composer: a key and a scale (Tones), the steps between its notes
@@ -54,6 +55,16 @@ const NOTE_LENGTHS = [
 ]
 const noteLen = ref(2) // eighth by default, as before
 const loop = ref(false)
+/* Drums under the song: off by default, and the pattern is whatever the
+   drum machine was left with, so the two rooms share one beat. */
+const drums = ref(false)
+const drumBeat = ref('rock')
+const DRUM_BEATS = Object.keys(DRUM_PATTERNS)
+/* The drum box: what it holds now, and the beats saved there under a name.
+   A saved beat is offered as "drums:<name>". */
+const myKit = ref(null)
+const hasMyKit = computed(() => !!savedDrumKit())
+const myKits = computed(() => savedKits().map((k) => k.name))
 const clicks = ref(false)
 const round = ref(0)
 const bars = computed(() => prog.value.length)
@@ -155,6 +166,32 @@ function removeBar(i) {
   saved.value = false
 }
 
+/**
+ * The drums for this step. The drum box counts a bar in sixteen steps and
+ * this grid in eight, so one cell here is two there – whether the beat is a
+ * ready-made one or the reader's own.
+ */
+function playDrumsAt(i) {
+  if ((drumBeat.value === 'mine' || drumBeat.value.startsWith('drums:')) && myKit.value) {
+    const kit = myKit.value
+    const step = (i * 2) % kit.steps // the reader's pattern can be several bars long
+    for (const r of kit.rows) {
+      if (!r.steps.includes(step)) continue
+      playDrum(r.id, {
+        gain: r.level * (r.accents.includes(step) ? 1 : 0.62),
+        tune: r.tune,
+        decay: r.decay,
+      })
+    }
+    return
+  }
+  const beat = DRUM_PATTERNS[drumBeat.value] ?? DRUM_PATTERNS.rock
+  const inBar = (i % PER_BAR) * 2
+  for (const [id, steps] of Object.entries(beat)) {
+    if (steps.includes(inBar)) playDrum(id, { gain: inBar % 4 === 0 ? 0.8 : 0.55 })
+  }
+}
+
 /** Is this cell inside a longer note that started earlier? */
 const coveredAt = (i) => {
   const n = noteAt(i)
@@ -237,6 +274,7 @@ function pass() {
           at.value = i
           if (i % PER_BAR === 0) playChord(prog.value[i / PER_BAR], { delay: 0 })
           if (clicks.value && i % 4 === 0) cues.tick(i / 4)
+          if (drums.value) playDrumsAt(i)
           const cell = melody.value[i]
           if (cell) playNote(midis.value[cell.d], { gain: 0.4 })
         },
@@ -261,6 +299,9 @@ function pass() {
 
 function play() {
   if (playing.value) return stop()
+  myKit.value = drumBeat.value.startsWith('drums:')
+    ? savedDrumKit(drumBeat.value.slice(6))
+    : savedDrumKit()
   playing.value = true
   round.value = 1
   pass()
@@ -280,7 +321,7 @@ const written = computed(() => melody.value.filter(Boolean).length)
 /* The work is kept in this browser, so nothing is lost on the way to
    the Note sheet and back. */
 watch(
-  [root, scaleKey, bpm, prog, melody, loop, clicks],
+  [root, scaleKey, bpm, prog, melody, loop, clicks, drums, drumBeat],
   () => {
     try {
       localStorage.setItem(
@@ -293,6 +334,8 @@ watch(
           melody: melody.value,
           loop: loop.value,
           clicks: clicks.value,
+          drums: drums.value,
+          drumBeat: drumBeat.value,
         }),
       )
     } catch {
@@ -319,6 +362,9 @@ onMounted(() => {
     while (melody.value.length < prog.value.length * PER_BAR) melody.value.push(null)
     loop.value = !!raw.loop
     clicks.value = !!raw.clicks
+    drums.value = !!raw.drums
+    drumBeat.value =
+      raw.drumBeat === 'mine' || DRUM_BEATS.includes(raw.drumBeat) ? raw.drumBeat : DRUM_BEATS[0]
   } catch {
     /* nothing kept, or it was unreadable – start fresh */
   }
@@ -604,6 +650,24 @@ const positions = computed(() =>
         <q-icon name="av_timer" size="18px" />
         {{ t('composer.click') }}
       </label>
+      <label class="composer__toggle">
+        <input v-model="drums" type="checkbox" />
+        <q-icon name="album" size="18px" />
+        {{ t('composer.drums') }}
+      </label>
+      <label v-if="drums" class="composer__field">
+        <span class="sr-only">{{ t('composer.drumBeat') }}</span>
+        <select v-model="drumBeat" class="composer__select" :aria-label="t('composer.drumBeat')">
+          <option v-if="hasMyKit" value="mine">{{ t('composer.myBeat') }}</option>
+          <option v-for="name in myKits" :key="name" :value="`drums:${name}`">{{ name }}</option>
+          <option v-for="name in DRUM_BEATS" :key="name" :value="name">
+            {{ t(`drums.patterns.${name}`) }}
+          </option>
+        </select>
+      </label>
+      <router-link v-if="drums" to="/drums" class="gb-link composer__drumlink">
+        {{ t('composer.ownBeat') }}
+      </router-link>
       <span v-if="playing && loop" class="composer__round">{{
         t('composer.round', { n: round })
       }}</span>
