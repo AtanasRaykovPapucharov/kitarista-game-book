@@ -1,6 +1,9 @@
 export default {
   appName: 'Kitarista',
   nav: {
+    bass: 'Bass',
+    brass: 'Brass',
+    strings: 'Strings',
     drums: 'Drums',
     composer: 'Composer',
     continue: 'Continue',
@@ -1098,6 +1101,43 @@ export default {
       hatOpen: 'Open hi-hat',
       ride: 'Ride',
       crash: 'Crash',
+    },
+  },
+  notebox: {
+    howTo: 'How it works',
+    hint: 'Every row is a note of the chosen scale, high to low. Click a square to place a note; click again for an accent; a third time clears it. That way a wrong note is hard to write.',
+    keysHint:
+      'Keys Q W E R T A S D F G Z X play the rows from the top down, space starts and stops. With “Record” on, what you play lands in the grid.',
+    instrument: 'Instrument',
+    octaves: 'Octaves',
+    from: 'From octave',
+    hold: 'Note length',
+    hear: 'Hear {note}',
+    clearRow: 'Clear the {note} row',
+    cell: '{note}, step {n}',
+    kit: {
+      bassElectric: 'Electric bass',
+      bassUpright: 'Double bass',
+      trumpet: 'Trumpet',
+      trombone: 'Trombone',
+      sax: 'Saxophone',
+      horn: 'French horn',
+      violin: 'Violin',
+      viola: 'Viola',
+      cello: 'Cello',
+      pizzicato: 'Pizzicato',
+    },
+    bass: {
+      title: 'Bass',
+      lead: 'The bass holds the ground under a song. Choose an instrument and a scale, and write a line step by step.',
+    },
+    brass: {
+      title: 'Brass',
+      lead: 'Trumpet, trombone, saxophone and french horn. Brass leans into a note and holds it – which is why it sounds like a voice.',
+    },
+    strings: {
+      title: 'Strings',
+      lead: 'Violin, viola and cello with a bow, or pizzicato with a finger. The bow swells slowly; the finger gives everything at once.',
     },
   },
   about: {

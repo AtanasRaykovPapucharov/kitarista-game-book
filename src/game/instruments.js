@@ -1,0 +1,379 @@
+/* =====================================================
+   Instruments beyond the guitar: bass, brass and strings.
+
+   Like the drums, these are built from oscillators and noise rather than
+   recordings, so they cost nothing to download. Unlike the drums, they play
+   pitches: every voice takes a MIDI note and a length, and shapes itself
+   the way that family of instruments does.
+
+   A bass is plucked and dies away. A brass note leans in, holds, and stops.
+   A bowed string swells, breathes a little, and fades. Those three shapes
+   are most of what makes them recognisable.
+===================================================== */
+
+const freq = (midi, cents = 0) => 440 * 2 ** ((midi - 69) / 12 + cents / 1200)
+
+/** The usual range of each family, so a part is never written out of reach. */
+export const RANGES = {
+  bassElectric: [28, 60], // E1 – C4
+  bassUpright: [28, 57],
+  trumpet: [55, 82], // G3 – A5
+  trombone: [40, 72],
+  sax: [49, 81],
+  horn: [41, 77],
+  violin: [55, 96], // G3 – C7
+  viola: [48, 88],
+  cello: [36, 76],
+  pizzicato: [36, 84],
+}
+
+/* ---------- shapes ---------- */
+
+/** Plucked: all at the start, then gone. */
+function pluckEnv(g, t, { peak, decay }) {
+  g.setValueAtTime(0.0001, t)
+  g.exponentialRampToValueAtTime(peak, t + 0.006)
+  g.exponentialRampToValueAtTime(0.0001, t + decay)
+}
+
+/** Blown: leans in, holds, and is cut off when the player stops. */
+function blowEnv(g, t, { peak, hold, attack = 0.055 }) {
+  g.setValueAtTime(0.0001, t)
+  g.exponentialRampToValueAtTime(peak, t + attack)
+  g.setValueAtTime(peak, t + Math.max(attack, hold - 0.06))
+  g.exponentialRampToValueAtTime(0.0001, t + hold + 0.07)
+}
+
+/** Bowed: swells, stays alive, and is drawn away at the end. */
+function bowEnv(g, t, { peak, hold, attack = 0.12 }) {
+  g.setValueAtTime(0.0001, t)
+  g.exponentialRampToValueAtTime(peak * 0.75, t + attack)
+  g.linearRampToValueAtTime(peak, t + Math.max(attack + 0.05, hold * 0.6))
+  g.exponentialRampToValueAtTime(0.0001, t + hold + 0.18)
+}
+
+/** A little wobble in the pitch: a player's vibrato, not a machine's. */
+function vibrato(ctx, osc, t, { hold, depth, rate = 5.2, from = 0.25 }) {
+  if (!depth) return
+  const lfo = ctx.createOscillator()
+  const amount = ctx.createGain()
+  lfo.frequency.value = rate
+  amount.gain.setValueAtTime(0, t)
+  amount.gain.linearRampToValueAtTime(depth, t + from + 0.15)
+  lfo.connect(amount).connect(osc.frequency)
+  lfo.start(t)
+  lfo.stop(t + hold + 0.3)
+}
+
+/** The breath or bow noise that sits under a sustained note. */
+function air(ctx, dest, t, { hold, peak, freq: f, q = 1 }) {
+  const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (hold + 0.3)), ctx.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  const src = ctx.createBufferSource()
+  src.buffer = buf
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = f
+  filter.Q.value = q
+  const g = ctx.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.05)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + hold + 0.2)
+  src.connect(filter).connect(g).connect(dest)
+  src.start(t)
+  src.stop(t + hold + 0.3)
+}
+
+/** One oscillator at a harmonic of the note, with its own envelope. */
+function partial(ctx, dest, t, { f, type = 'sine', gain, env, detune = 0 }) {
+  const osc = ctx.createOscillator()
+  const g = ctx.createGain()
+  osc.type = type
+  osc.frequency.value = f
+  if (detune) osc.detune.value = detune
+  env(g.gain, t, gain)
+  osc.connect(g).connect(dest)
+  return { osc, g }
+}
+
+/* ---------- the voices ---------- */
+
+/**
+ * Each voice takes (ctx, dest, t, { midi, gain, hold }) and returns nothing;
+ * everything it starts also stops by itself.
+ */
+export const INSTRUMENTS = {
+  /* --- bass --- */
+  bassElectric: {
+    family: 'bass',
+    icon: 'graphic_eq',
+    play(ctx, dest, t, { midi, gain = 0.8, hold = 0.5 }) {
+      const f = freq(midi)
+      const decay = Math.max(0.35, hold * 1.1)
+      const low = ctx.createOscillator()
+      const g = ctx.createGain()
+      const tone = ctx.createBiquadFilter()
+      low.type = 'triangle'
+      low.frequency.setValueAtTime(f * 1.02, t)
+      low.frequency.exponentialRampToValueAtTime(f, t + 0.08)
+      tone.type = 'lowpass'
+      tone.frequency.setValueAtTime(f * 9, t)
+      tone.frequency.exponentialRampToValueAtTime(f * 3, t + decay * 0.7)
+      pluckEnv(g.gain, t, { peak: gain * 0.55, decay })
+      low.connect(g).connect(tone).connect(dest)
+      low.start(t)
+      low.stop(t + decay + 0.1)
+      // the click of a finger on a wound string
+      air(ctx, dest, t, { hold: 0.03, peak: gain * 0.06, freq: 2400, q: 0.8 })
+    },
+  },
+  bassUpright: {
+    family: 'bass',
+    icon: 'music_note',
+    play(ctx, dest, t, { midi, gain = 0.8, hold = 0.5 }) {
+      const f = freq(midi)
+      const decay = Math.max(0.4, hold * 1.3)
+      const { osc } = partial(ctx, dest, t, {
+        f,
+        type: 'sine',
+        gain: { peak: gain * 0.6, decay },
+        env: pluckEnv,
+      })
+      osc.start(t)
+      osc.stop(t + decay + 0.1)
+      const { osc: body } = partial(ctx, dest, t, {
+        f: f * 2,
+        type: 'triangle',
+        gain: { peak: gain * 0.12, decay: decay * 0.5 },
+        env: pluckEnv,
+      })
+      body.start(t)
+      body.stop(t + decay)
+      air(ctx, dest, t, { hold: 0.06, peak: gain * 0.05, freq: 900, q: 0.7 })
+    },
+  },
+
+  /* --- brass --- */
+  trumpet: {
+    family: 'brass',
+    icon: 'volume_up',
+    play(ctx, dest, t, { midi, gain = 0.7, hold = 0.5 }) {
+      const f = freq(midi)
+      const tone = ctx.createBiquadFilter()
+      tone.type = 'lowpass'
+      // the brighter the louder: a trumpet opens up as it is pushed
+      tone.frequency.setValueAtTime(f * 3, t)
+      tone.frequency.linearRampToValueAtTime(f * 9, t + 0.09)
+      tone.frequency.setValueAtTime(f * 9, t + hold * 0.8)
+      tone.connect(dest)
+      for (const [mult, amp, type] of [
+        [1, 0.5, 'sawtooth'],
+        [2, 0.18, 'sine'],
+        [3, 0.1, 'sine'],
+      ]) {
+        const { osc } = partial(ctx, tone, t, {
+          f: f * mult,
+          type,
+          gain: { peak: gain * amp, hold },
+          env: blowEnv,
+        })
+        if (mult === 1) vibrato(ctx, osc, t, { hold, depth: f * 0.004 })
+        osc.start(t)
+        osc.stop(t + hold + 0.2)
+      }
+      air(ctx, dest, t, { hold: Math.min(0.12, hold), peak: gain * 0.05, freq: f * 6, q: 0.8 })
+    },
+  },
+  trombone: {
+    family: 'brass',
+    icon: 'swap_horiz',
+    play(ctx, dest, t, { midi, gain = 0.7, hold = 0.5 }) {
+      const f = freq(midi)
+      const tone = ctx.createBiquadFilter()
+      tone.type = 'lowpass'
+      tone.frequency.setValueAtTime(f * 2.2, t)
+      tone.frequency.linearRampToValueAtTime(f * 6, t + 0.12)
+      tone.connect(dest)
+      for (const [mult, amp] of [
+        [1, 0.55],
+        [2, 0.2],
+        [3, 0.08],
+      ]) {
+        const { osc } = partial(ctx, tone, t, {
+          f: f * mult,
+          type: 'sawtooth',
+          gain: { peak: gain * amp, hold, attack: 0.08 },
+          env: blowEnv,
+        })
+        if (mult === 1) vibrato(ctx, osc, t, { hold, depth: f * 0.003, rate: 4.4 })
+        osc.start(t)
+        osc.stop(t + hold + 0.2)
+      }
+    },
+  },
+  sax: {
+    family: 'brass',
+    icon: 'waves',
+    play(ctx, dest, t, { midi, gain = 0.7, hold = 0.5 }) {
+      const f = freq(midi)
+      const tone = ctx.createBiquadFilter()
+      tone.type = 'bandpass'
+      tone.frequency.value = f * 1.7
+      tone.Q.value = 0.7
+      tone.connect(dest)
+      // the reed through the band, and the note itself underneath it
+      const { osc } = partial(ctx, tone, t, {
+        f,
+        type: 'square',
+        gain: { peak: gain * 0.3, hold, attack: 0.04 },
+        env: blowEnv,
+      })
+      const { osc: root } = partial(ctx, dest, t, {
+        f,
+        type: 'sine',
+        gain: { peak: gain * 0.3, hold, attack: 0.04 },
+        env: blowEnv,
+      })
+      root.start(t)
+      root.stop(t + hold + 0.2)
+      vibrato(ctx, osc, t, { hold, depth: f * 0.006, rate: 5.8 })
+      osc.start(t)
+      osc.stop(t + hold + 0.2)
+      const { osc: reedy } = partial(ctx, dest, t, {
+        f: f * 2,
+        type: 'sawtooth',
+        gain: { peak: gain * 0.12, hold, attack: 0.05 },
+        env: blowEnv,
+      })
+      reedy.start(t)
+      reedy.stop(t + hold + 0.2)
+      air(ctx, dest, t, { hold: Math.min(0.15, hold), peak: gain * 0.06, freq: f * 4, q: 0.6 })
+    },
+  },
+  horn: {
+    family: 'brass',
+    icon: 'campaign',
+    play(ctx, dest, t, { midi, gain = 0.7, hold = 0.5 }) {
+      const f = freq(midi)
+      const tone = ctx.createBiquadFilter()
+      tone.type = 'lowpass'
+      tone.frequency.setValueAtTime(f * 2, t)
+      tone.frequency.linearRampToValueAtTime(f * 4.5, t + 0.2)
+      tone.connect(dest)
+      for (const [mult, amp] of [
+        [1, 0.5],
+        [2, 0.22],
+      ]) {
+        const { osc } = partial(ctx, tone, t, {
+          f: f * mult,
+          type: 'sawtooth',
+          gain: { peak: gain * amp, hold, attack: 0.14 },
+          env: blowEnv,
+        })
+        osc.start(t)
+        osc.stop(t + hold + 0.3)
+      }
+    },
+  },
+
+  /* --- strings --- */
+  violin: {
+    family: 'strings',
+    icon: 'show_chart',
+    play(ctx, dest, t, { midi, gain = 0.6, hold = 0.6 }) {
+      bowed(ctx, dest, t, { midi, gain, hold, bright: 7, rosin: 0.05 })
+    },
+  },
+  viola: {
+    family: 'strings',
+    icon: 'timeline',
+    play(ctx, dest, t, { midi, gain = 0.6, hold = 0.6 }) {
+      bowed(ctx, dest, t, { midi, gain: gain * 0.95, hold, bright: 5.5, rosin: 0.045 })
+    },
+  },
+  cello: {
+    family: 'strings',
+    icon: 'stacked_line_chart',
+    play(ctx, dest, t, { midi, gain = 0.6, hold = 0.6 }) {
+      bowed(ctx, dest, t, { midi, gain, hold, bright: 4.5, rosin: 0.04, rate: 4.6 })
+    },
+  },
+  pizzicato: {
+    family: 'strings',
+    icon: 'touch_app',
+    play(ctx, dest, t, { midi, gain = 0.7, hold = 0.4 }) {
+      const f = freq(midi)
+      const decay = Math.max(0.25, Math.min(0.9, hold))
+      for (const [mult, amp] of [
+        [1, 0.5],
+        [2, 0.18],
+        [3, 0.09],
+      ]) {
+        const { osc } = partial(ctx, dest, t, {
+          f: f * mult,
+          type: 'triangle',
+          gain: { peak: gain * amp, decay: decay / mult },
+          env: pluckEnv,
+        })
+        osc.start(t)
+        osc.stop(t + decay + 0.1)
+      }
+      air(ctx, dest, t, { hold: 0.04, peak: gain * 0.05, freq: f * 5, q: 0.7 })
+    },
+  },
+}
+
+/** What the three bowed instruments share: a swell, harmonics and rosin. */
+function bowed(ctx, dest, t, { midi, gain, hold, bright, rosin, rate = 5 }) {
+  const f = freq(midi)
+  const tone = ctx.createBiquadFilter()
+  tone.type = 'lowpass'
+  tone.frequency.setValueAtTime(f * 2, t)
+  tone.frequency.linearRampToValueAtTime(f * bright, t + 0.25)
+  tone.connect(dest)
+  // a plain sine carries the pitch; the sawtooths give it the bowed colour
+  const { osc: root } = partial(ctx, dest, t, {
+    f,
+    type: 'sine',
+    gain: { peak: gain * 0.34, hold },
+    env: bowEnv,
+  })
+  vibrato(ctx, root, t, { hold, depth: f * 0.005, rate, from: 0.3 })
+  root.start(t)
+  root.stop(t + hold + 0.4)
+  for (const [mult, amp, detune] of [
+    [1, 0.3, 0],
+    [1, 0.18, 6], // a second, slightly detuned voice: the body of the instrument
+    [2, 0.16, 0],
+    [3, 0.08, 0],
+  ]) {
+    const { osc } = partial(ctx, tone, t, {
+      f: f * mult,
+      type: 'sawtooth',
+      detune,
+      gain: { peak: gain * amp, hold },
+      env: bowEnv,
+    })
+    osc.start(t)
+    osc.stop(t + hold + 0.4)
+  }
+  air(ctx, dest, t, { hold, peak: gain * rosin, freq: f * 7, q: 0.5 })
+}
+
+export const INSTRUMENT_IDS = Object.keys(INSTRUMENTS)
+
+export const FAMILIES = {
+  bass: ['bassElectric', 'bassUpright'],
+  brass: ['trumpet', 'trombone', 'sax', 'horn'],
+  strings: ['violin', 'viola', 'cello', 'pizzicato'],
+}
+
+/** Keeps a note inside what the instrument can actually play. */
+export function inRange(id, midi) {
+  const [lo, hi] = RANGES[id] ?? [21, 108]
+  let m = midi
+  while (m < lo) m += 12
+  while (m > hi) m -= 12
+  return m
+}

@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { DRUMS } from './drums'
+import { INSTRUMENTS } from './instruments'
 import { createAudioContext, stringBuffer } from 'src/components/music/guitarSynth'
 import { voiceChord } from 'src/components/claude/music'
 import { KEYS, readJson, writeJson } from 'src/services/storage'
@@ -380,6 +381,64 @@ export const cues = {
    than the cues, but still soft. They skip the once() throttle. */
 
 /** One guitar note; `cents` nudges it sharp or flat. */
+/* ---------- bass, brass and strings ---------- */
+
+/** One note on one instrument, now. Used when a key or a pad is pressed. */
+export function playInstrument(id, midi, opts = {}) {
+  play((dest, t0) => INSTRUMENTS[id]?.play(ctx, dest, t0, { midi, ...opts }))
+}
+
+/**
+ * A step sequencer for pitched instruments, the twin of `drumMachine`.
+ *
+ * `notesAt(i)` returns what sounds on step i: [{ id, midi, gain, hold }].
+ * Steps are scheduled ahead of time, so the beat does not drift.
+ */
+export function noteMachine({ steps = 16, bpm = 100, swing = 0, notesAt, onStep = () => {} }) {
+  const dest = out()
+  if (!dest) return null
+  const AHEAD = 0.12
+  let step = 0
+  let nextTime = ctx.currentTime + 0.06
+  let tempo = bpm
+  let timer = null
+  const drawn = []
+
+  const stepSeconds = (i) => {
+    const beat = 60 / tempo / 4
+    return i % 2 === 0 ? beat * (1 + swing) : beat * (1 - swing)
+  }
+
+  function tick() {
+    while (nextTime < ctx.currentTime + AHEAD) {
+      const at = nextTime
+      const i = step
+      for (const n of notesAt(i) ?? []) {
+        INSTRUMENTS[n.id]?.play(ctx, dest, at, n)
+      }
+      drawn.push({ i, at })
+      nextTime += stepSeconds(i)
+      step = (step + 1) % steps
+    }
+    while (drawn.length && drawn[0].at <= ctx.currentTime) onStep(drawn.shift().i)
+    timer = setTimeout(tick, 25)
+  }
+
+  tick()
+  return {
+    stop() {
+      clearTimeout(timer)
+      timer = null
+    },
+    setBpm(value) {
+      tempo = Math.max(40, Math.min(220, value))
+    },
+    get running() {
+      return timer !== null
+    },
+  }
+}
+
 /* ---------- drums ---------- */
 
 /** One drum, now. Used when a pad is tapped. */
