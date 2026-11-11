@@ -393,13 +393,14 @@ watch(
 
 <template>
   <section class="dm" :style="{ '--dm-steps': steps }" :aria-label="t('drums.title')">
-    <div class="dm__bar">
-      <label class="dm__field">
+    <!-- the transport -->
+    <div class="dm__bar gb-panel">
+      <label class="gb-control">
         <span>{{ t('drums.kitName') }}</span>
         <input
           v-model="kitName"
           type="text"
-          class="dm__num dm__name-input"
+          class="gb-input dm__name-input"
           :placeholder="t('drums.kitNamePlaceholder')"
           maxlength="40"
           @keyup.enter="keepKit"
@@ -437,27 +438,32 @@ watch(
       </ul>
       <span v-else class="dm__hint">{{ t('drums.noKits') }}</span>
     </div>
-
-    <!-- the transport -->
-    <div class="dm__bar">
+    <div class="dm__bar gb-panel">
       <button type="button" class="gb-btn gb-btn--primary" @click="toggle">
         <q-icon :name="playing ? 'stop' : 'play_arrow'" size="18px" class="q-mr-xs" />
         {{ playing ? t('drums.stop') : t('drums.play') }}
       </button>
 
-      <label class="dm__field">
+      <label class="gb-control">
         <span>{{ t('drums.tempo') }}</span>
-        <input v-model.number="bpm" type="number" min="40" max="220" step="1" class="dm__num" />
+        <input
+          v-model.number="bpm"
+          type="number"
+          min="40"
+          max="220"
+          step="1"
+          class="gb-input dm__num"
+        />
       </label>
 
-      <label class="dm__field dm__field--wide">
+      <label class="gb-control dm__field--wide">
         <span>{{ t('drums.swing', { n: Math.round(swing * 100) }) }}</span>
-        <input v-model.number="swing" type="range" min="0" max="0.4" step="0.02" />
+        <input v-model.number="swing" type="range" min="0" max="0.4" step="0.02" class="gb-range" />
       </label>
 
-      <label class="dm__field">
+      <label class="gb-control">
         <span>{{ t('drums.pattern') }}</span>
-        <select v-model="pattern" class="dm__select" @change="loadPattern(pattern)">
+        <select v-model="pattern" class="gb-select" @change="loadPattern(pattern)">
           <option value="">{{ t('drums.choose') }}</option>
           <option v-for="name in Object.keys(DRUM_PATTERNS)" :key="name" :value="name">
             {{ t(`drums.patterns.${name}`) }}
@@ -490,7 +496,7 @@ watch(
       </button>
     </div>
 
-    <div class="dm__bar">
+    <div class="dm__bar gb-panel">
       <span class="dm__bars-label">{{ t('drums.bars', { n: bars }) }}</span>
       <div class="dm__bars">
         <button
@@ -523,9 +529,9 @@ watch(
         </button>
       </div>
 
-      <label class="dm__field dm__field--wide">
+      <label class="gb-control dm__field--wide">
         <span>{{ t('drums.human', { n: Math.round(human * 100) }) }}</span>
-        <input v-model.number="human" type="range" min="0" max="0.6" step="0.05" />
+        <input v-model.number="human" type="range" min="0" max="0.6" step="0.05" class="gb-range" />
       </label>
 
       <label class="dm__toggle">
@@ -550,22 +556,43 @@ watch(
       <p class="dm__hint">{{ t('drums.keysHint') }}</p>
     </AppDialog>
 
-    <div class="dm__knobs">
-      <h3 class="dm__knobs-title">
+    <div class="dm__knobs gb-panel">
+      <h3 class="dm__knobs-title gb-panel__title">
         <q-icon :name="DRUMS[row.id].icon" size="18px" />
         {{ t(`drums.kit.${row.id}`) }}
       </h3>
-      <label class="dm__field dm__field--wide">
+      <label class="gb-control dm__field--wide">
         <span>{{ t('drums.level') }}</span>
-        <input v-model.number="row.level" type="range" min="0.1" max="1" step="0.05" />
+        <input
+          v-model.number="row.level"
+          type="range"
+          min="0.1"
+          max="1"
+          step="0.05"
+          class="gb-range"
+        />
       </label>
-      <label class="dm__field dm__field--wide">
+      <label class="gb-control dm__field--wide">
         <span>{{ t('drums.tune') }}</span>
-        <input v-model.number="row.tune" type="range" min="-1" max="1" step="0.05" />
+        <input
+          v-model.number="row.tune"
+          type="range"
+          min="-1"
+          max="1"
+          step="0.05"
+          class="gb-range"
+        />
       </label>
-      <label class="dm__field dm__field--wide">
+      <label class="gb-control dm__field--wide">
         <span>{{ t('drums.decay') }}</span>
-        <input v-model.number="row.decay" type="range" min="0.4" max="2" step="0.05" />
+        <input
+          v-model.number="row.decay"
+          type="range"
+          min="0.4"
+          max="2"
+          step="0.05"
+          class="gb-range"
+        />
       </label>
       <div class="dm__knob-actions">
         <button type="button" class="gb-btn gb-btn--small" @click="tap(row.id)">
@@ -678,34 +705,8 @@ watch(
   gap: 12px;
 }
 
-.dm__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px 18px;
-}
-
-.dm__field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 0.84rem;
-  color: var(--gb-muted);
-}
-
 .dm__field--wide input {
   width: 9rem;
-}
-
-.dm__num,
-.dm__select {
-  padding: 5px 8px;
-  border: 1px solid var(--gb-rule);
-  border-radius: 8px;
-  background: var(--gb-surface);
-  color: var(--gb-ink);
-  font: inherit;
-  font-variant-numeric: lining-nums;
 }
 
 .dm__num {
@@ -848,15 +849,6 @@ watch(
 }
 
 /* the chosen drum's knobs, in a band over the grid */
-.dm__knobs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px 20px;
-  padding: 10px 14px;
-  border: 1px solid var(--gb-rule);
-  border-radius: 14px;
-}
 
 .dm__knobs-title {
   display: flex;

@@ -485,22 +485,22 @@ const positions = computed(() =>
   <section class="composer">
     <h3 class="composer__step"><span>1</span> {{ t('composer.step1') }}</h3>
     <p class="composer__hint">{{ t('composer.step1hint') }}</p>
-    <div class="composer__row">
-      <label class="composer__field">
+    <div class="composer__row gb-panel">
+      <label class="gb-control composer__field">
         <span>{{ t('composer.key') }}</span>
-        <select v-model.number="root" class="composer__select">
+        <select v-model.number="root" class="gb-select composer__select">
           <option v-for="(n, i) in NOTE_NAMES" :key="n" :value="i">{{ n }}</option>
         </select>
       </label>
-      <label class="composer__field">
+      <label class="gb-control composer__field">
         <span>{{ t('composer.scale') }}</span>
-        <select v-model="scaleKey" class="composer__select">
+        <select v-model="scaleKey" class="gb-select composer__select">
           <option v-for="s in scales" :key="s.key" :value="s.key">
             {{ t(`tones.scales.${s.key}`) }}
           </option>
         </select>
       </label>
-      <label class="composer__field">
+      <label class="gb-control composer__field">
         <span>{{ t('composer.tempo') }}</span>
         <input
           v-model.number="bpm"
@@ -508,7 +508,7 @@ const positions = computed(() =>
           min="50"
           max="180"
           step="5"
-          class="composer__select composer__bpm"
+          class="gb-input composer__bpm"
         />
       </label>
     </div>
@@ -544,7 +544,7 @@ const positions = computed(() =>
         <p class="composer__bar-num">{{ t('composer.bar', { n: i + 1 }) }}</p>
         <select
           v-model="prog[i]"
-          class="composer__select"
+          class="gb-select composer__select"
           :aria-label="t('composer.barChord', { n: i + 1 })"
           @change="playChord(prog[i])"
         >
@@ -635,7 +635,7 @@ const positions = computed(() =>
       </div>
     </div>
 
-    <div class="composer__actions">
+    <div class="composer__actions gb-panel gb-panel--quiet">
       <button type="button" class="gb-btn gb-btn--primary" @click="play">
         <q-icon :name="playing ? 'stop' : 'play_arrow'" size="18px" class="q-mr-xs" />
         {{ playing ? t('composer.stop') : t('composer.play') }}
@@ -655,9 +655,13 @@ const positions = computed(() =>
         <q-icon name="album" size="18px" />
         {{ t('composer.drums') }}
       </label>
-      <label v-if="drums" class="composer__field">
+      <label v-if="drums" class="gb-control composer__field">
         <span class="sr-only">{{ t('composer.drumBeat') }}</span>
-        <select v-model="drumBeat" class="composer__select" :aria-label="t('composer.drumBeat')">
+        <select
+          v-model="drumBeat"
+          class="gb-select composer__select"
+          :aria-label="t('composer.drumBeat')"
+        >
           <option v-if="hasMyKit" value="mine">{{ t('composer.myBeat') }}</option>
           <option v-for="name in myKits" :key="name" :value="`drums:${name}`">{{ name }}</option>
           <option v-for="name in DRUM_BEATS" :key="name" :value="name">
@@ -683,7 +687,7 @@ const positions = computed(() =>
     </div>
 
     <h3 class="composer__step"><span>4</span> {{ t('composer.step4') }}</h3>
-    <div class="composer__actions">
+    <div class="composer__actions gb-panel gb-panel--quiet">
       <button
         v-if="game.save"
         type="button"
@@ -721,24 +725,6 @@ const positions = computed(() =>
   display: flex;
   flex-wrap: wrap;
   gap: 12px 20px;
-}
-
-.composer__field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 0.86rem;
-  color: var(--gb-muted);
-}
-
-.composer__select {
-  padding: 6px 10px;
-  border: 1px solid var(--gb-rule);
-  border-radius: 10px;
-  background: var(--gb-surface);
-  color: var(--gb-ink);
-  font: inherit;
-  font-size: 1rem;
 }
 
 .composer__bpm {

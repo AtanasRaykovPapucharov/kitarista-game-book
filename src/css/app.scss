@@ -296,10 +296,24 @@ a.q-btn:focus-visible,
 .q-item:focus-visible,
 .q-tab:focus-visible,
 .q-toggle:focus-within,
-.q-checkbox:focus-within,
-.q-field--focused .q-field__control {
+.q-checkbox:focus-within {
   outline: 3px solid var(--gb-accent) !important;
   outline-offset: 2px;
+}
+
+/* A focused field already has Quasar's own border; a ring on top of it drew a
+   second line inside the field, so the border alone marks the focus here. */
+.q-field--focused .q-field__control,
+.q-field--focused .q-field__control:after,
+.q-field--focused .q-field__native:focus,
+.q-field__native:focus,
+.q-field__input:focus {
+  outline: none !important;
+}
+
+.q-field--outlined.q-field--focused .q-field__control:after {
+  border-width: 2px;
+  border-color: var(--gb-accent);
 }
 
 :is(a, button, [role='button'], input, select, textarea, summary, [tabindex]):focus-visible {
@@ -354,6 +368,87 @@ a.q-btn:focus-visible,
 }
 
 /* ---------- buttons ---------- */
+/* =====================================================
+   The practice room's own furniture.
+
+   The tools were each built with their own spacing, their own panels and
+   their own plain inputs, so they looked like different programs. These few
+   pieces give them one language: a spacing scale, a panel, and fields that
+   match the rest of the app.
+===================================================== */
+
+:root {
+  --gb-gap-xs: 6px;
+  --gb-gap-sm: 10px;
+  --gb-gap: 16px;
+  --gb-radius: 14px;
+}
+
+/* a band of controls that belong together */
+.gb-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--gb-gap-sm) var(--gb-gap);
+  padding: var(--gb-gap-sm) var(--gb-gap);
+  border: 1px solid var(--gb-rule);
+  border-radius: var(--gb-radius);
+  background: color-mix(in srgb, var(--gb-surface) 55%, transparent);
+}
+
+.gb-panel--quiet {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* the one thing a panel is for, named */
+.gb-panel__title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gb-gap-xs);
+  min-width: 8rem;
+  margin: 0;
+  font-family: var(--gb-serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+/* a labelled control: the label small and quiet, over the field */
+.gb-control {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.84rem;
+  color: var(--gb-muted);
+}
+
+/* plain fields, dressed like the app's own */
+.gb-input,
+.gb-select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--gb-rule);
+  border-radius: 10px;
+  background: var(--gb-surface);
+  color: var(--gb-ink);
+  font: inherit;
+  font-size: 0.98rem;
+  font-variant-numeric: lining-nums;
+}
+
+.gb-input:focus,
+.gb-select:focus {
+  border-color: var(--gb-accent);
+  outline: 2px solid color-mix(in srgb, var(--gb-accent) 45%, transparent);
+  outline-offset: 1px;
+}
+
+/* a range that matches the rest, instead of the browser's grey */
+.gb-range {
+  accent-color: var(--gb-accent);
+}
+
 .gb-btn {
   display: inline-flex;
   align-items: center;
