@@ -65,7 +65,36 @@ const susOptions = [
     label: '7sus4',
     value: '7sus4',
   },
+  {
+    label: '6',
+    value: '6',
+  },
+  {
+    label: 'add9',
+    value: 'add9',
+  },
+  {
+    label: 'm7b5',
+    value: 'm7b5',
+  },
+  {
+    label: '7b5',
+    value: '7b5',
+  },
+  {
+    label: 'mMaj7',
+    value: 'mmaj7',
+  },
 ]
+/* Some suffixes already carry the quality: "dim" and "sus" are neither major
+   nor minor, and "m7b5" is minor by name. Ticking "m" on top of them would ask
+   for a chord that does not exist, so the box is cleared and locked. */
+const FIXED_QUALITY = ['5', 'dim', 'dim7', 'aug', 'sus2', 'sus4', '7sus4', 'm7b5', 'mmaj7']
+const minorLocked = computed(() => FIXED_QUALITY.includes(sus.value[0]))
+watch(minorLocked, (locked) => {
+  if (locked) minor.value = false
+})
+
 const chordName = computed(() => {
   let val = letter.value
 
@@ -290,8 +319,15 @@ watch(
         size="xs"
       />
       <q-separator vertical class="q-mx-sm" size="2px" />
-      <label class="q-pt-sm q-pr-sm">m</label>
-      <q-toggle dense size="xs" v-model="minor" aria-label="Minor" />
+      <label class="q-pt-sm q-pr-sm" :class="{ 'text-grey-7': minorLocked }">m</label>
+      <q-toggle
+        dense
+        size="xs"
+        v-model="minor"
+        :disable="minorLocked"
+        aria-label="Minor"
+        :title="minorLocked ? 'This chord is already major or minor by name' : ''"
+      />
       <q-separator vertical class="q-mx-sm" size="2px" />
       <q-option-group
         v-model="sus"
