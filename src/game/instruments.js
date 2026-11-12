@@ -377,3 +377,57 @@ export function inRange(id, midi) {
   while (m > hi) m -= 12
   return m
 }
+
+/* ---------- parts saved under a name ---------- */
+
+export const PARTS_KEY = 'kitarista-parts'
+
+/** Everything the reader has saved, newest first: [{ name, family, at, part }]. */
+export function savedParts(family) {
+  try {
+    const list = JSON.parse(localStorage.getItem(PARTS_KEY) || '[]')
+    if (!Array.isArray(list)) return []
+    return list.filter((p) => p?.name && p?.part && (!family || p.family === family))
+  } catch {
+    return []
+  }
+}
+
+/** Saves a part under a name, replacing one of the same name in that family. */
+export function savePart(name, family, part) {
+  const clean = String(name ?? '')
+    .trim()
+    .slice(0, 40)
+  if (!clean) return savedParts(family)
+  const all = savedParts()
+  const list = [
+    { name: clean, family, at: new Date().toISOString(), part },
+    ...all.filter((p) => !(p.name === clean && p.family === family)),
+  ].slice(0, 40)
+  try {
+    localStorage.setItem(PARTS_KEY, JSON.stringify(list))
+  } catch {
+    /* storage blocked – the box still works, it just won't remember */
+  }
+  return savedParts(family)
+}
+
+export function deletePart(name, family) {
+  const list = savedParts().filter((p) => !(p.name === name && p.family === family))
+  try {
+    localStorage.setItem(PARTS_KEY, JSON.stringify(list))
+  } catch {
+    /* nothing to do */
+  }
+  return savedParts(family)
+}
+
+/** One saved part by name, or the box's current state when no name is given. */
+export function partFor(family, name) {
+  if (name) return savedParts(family).find((p) => p.name === name)?.part ?? null
+  try {
+    return JSON.parse(localStorage.getItem(`kitarista-notes-${family}`) || 'null')
+  } catch {
+    return null
+  }
+}

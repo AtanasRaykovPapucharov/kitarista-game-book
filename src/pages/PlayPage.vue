@@ -22,6 +22,7 @@ import MissionCard from 'src/components/game/MissionCard.vue'
 import MissionResult from 'src/components/game/MissionResult.vue'
 import { SECTION_ILLUSTRATIONS, ILLUSTRATIONS_AT_END } from 'src/story/illustrations'
 import { SECTIONS, sectionNumber } from 'src/story/book'
+import { darkStep, hiddenChoice, meets } from 'src/game/engine'
 import { ensureStory } from 'src/story/content'
 import { ENDINGS, DARKNESS_MAX } from 'src/story/book'
 import { useSettingsStore } from 'src/stores/settings-store'
@@ -81,6 +82,22 @@ const section = computed(() =>
 )
 const backToNow = () => router.replace({ path: '/play' })
 const shownNumber = computed(() => sectionNumber(key.value))
+/* The ladder of the Dark, as the reader sees it: a way that is no longer
+   there, and from six on a line in each scene that is not the reader's. */
+const step = computed(() => (revisiting.value ? 0 : darkStep(save.value ?? {})))
+const VOICE_LINES = 8
+const voiceLine = computed(() => {
+  if (step.value < 2 || !key.value) return null
+  let h = 0
+  for (const ch of key.value) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return t(`darkLadder.lines.${h % VOICE_LINES}`)
+})
+// true only when the voice really took a way here, not when a condition did
+const wayHidden = computed(() => {
+  if (step.value < 1 || !save.value) return false
+  const open = (section.value.choices ?? []).filter((c) => meets(save.value, c.requires))
+  return !!hiddenChoice(save.value, open)
+})
 // when looking back, the buttons belong to that chapter, not to the current one
 const shownChoices = computed(() =>
   revisiting.value ? (section.value.choices ?? []) : game.choices,
@@ -157,6 +174,9 @@ onBeforeUnmount(() => {
           :name="illustration"
         />
 
+        <p v-if="voiceLine" class="gb-voice-line">
+          <q-icon name="hearing" size="16px" /> {{ voiceLine }}
+        </p>
         <div class="gb-story" :class="{ 'gb-story--prologue': key === 'prologue' }">
           <p
             v-for="(p, i) in paragraphs(key, save)"
@@ -187,6 +207,9 @@ onBeforeUnmount(() => {
             :song="game.song"
           />
 
+          <p v-if="wayHidden" class="gb-way-hidden">
+            <q-icon name="visibility_off" size="16px" /> {{ t('darkLadder.hides') }}
+          </p>
           <ChoiceList
             v-if="shownChoices.length"
             :section="key"

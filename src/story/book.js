@@ -25,6 +25,14 @@ export const START = 'prologue'
 export const SILENCE = 'silenceEnd'
 export const DARKNESS_MAX = 10
 
+/* The three forces of the story. Every deed leans towards one of them; the
+   ending is coloured by the one that leads when the book closes. */
+export const FORCES = ['listener', 'people', 'own']
+export function leadingForce(counters = {}) {
+  const [best] = [...FORCES].sort((a, b) => (counters[b] ?? 0) - (counters[a] ?? 0))
+  return (counters[best] ?? 0) > 0 ? best : 'own'
+}
+
 // The reader's three classic stats plus the story's own: Darkness.
 export const STATS = ['skill', 'inspiration', 'luck', 'darkness']
 
@@ -34,6 +42,7 @@ export const ENDINGS = {
   start: { section: 'goodStartEnd', tone: 'good' },
   puppet: { section: 'puppetEnd', tone: 'bad' },
   silence: { section: 'silenceEnd', tone: 'bad' },
+  circle: { section: 'circleEnd', tone: 'best' },
 }
 
 /* ---------- effect helpers ---------- */
@@ -56,6 +65,8 @@ export const SECTIONS = {
 
   eve: {
     choices: [
+      // the Listener remembers a reader who has been here before
+      { id: 'remember', to: 'remembered', requires: { flag: 'second_reading' } },
       { id: 'sneak', to: 'sneak' },
       { id: 'sleep', to: 'dream' },
     ],
@@ -107,10 +118,17 @@ export const SECTIONS = {
     },
   },
   voiceTip: {
-    effects: [raise('skill'), add('darkness', 1), flag('voice_friend')],
+    effects: [
+      count('people'),
+      count('listener'),
+      raise('skill'),
+      add('darkness', 1),
+      flag('voice_friend'),
+    ],
     next: 'school',
   },
   byEar: {
+    effects: [count('own')],
     test: {
       stat: 'skill',
       success: { to: 'school', effects: [raise('skill'), flag('own_ear')] },
@@ -212,6 +230,7 @@ export const SECTIONS = {
   },
   belyanFriend: {
     effects: [
+      count('people'),
       add('inspiration', 2),
       unflag('belyan_enemy'),
       flag('belyan_friend'),
@@ -239,7 +258,10 @@ export const SECTIONS = {
     effects: [add('inspiration', -2), ...pickTaken, flag('lost_belyan')],
     next: 'lecture',
   },
-  voiceScares: { effects: [add('darkness', 2), flag('voice_scared')], next: 'lecture' },
+  voiceScares: {
+    effects: [count('listener'), add('darkness', 2), flag('voice_scared')],
+    next: 'lecture',
+  },
 
   lecture: {
     mission: 'tritone',
@@ -299,8 +321,12 @@ export const SECTIONS = {
       { id: 'quiet', to: 'ownMusic' },
     ],
   },
-  origin: { effects: [add('darkness', 1), flag('knows_origin')], next: 'nightmare' },
+  origin: {
+    effects: [count('listener'), add('darkness', 1), flag('knows_origin')],
+    next: 'nightmare',
+  },
   ownMusic: {
+    effects: [count('own')],
     test: {
       stat: 'skill',
       success: { to: 'nightmare', effects: [add('inspiration', 2), flag('own_music')] },
@@ -324,7 +350,10 @@ export const SECTIONS = {
     },
   },
   featherDream: { effects: [add('luck', 1)], next: 'villageTrip' },
-  drift: { effects: [add('darkness', 2), add('inspiration', 2)], next: 'villageTrip' },
+  drift: {
+    effects: [count('listener'), add('darkness', 2), add('inspiration', 2)],
+    next: 'villageTrip',
+  },
   shadowDuel: {
     duel: {
       enemy: 'shadow',
@@ -353,7 +382,7 @@ export const SECTIONS = {
   },
   keepers: {
     mission: 'chord_em',
-    effects: [flag('knows_keepers'), add('inspiration', 1)],
+    effects: [count('people'), flag('knows_keepers'), add('inspiration', 1)],
     next: 'village',
   },
   observatory: {
@@ -371,6 +400,7 @@ export const SECTIONS = {
   carvings: { mission: 'pentatonic', effects: [flag('read_carvings')], next: 'well' },
   fruit: { effects: [flag('ate_fruit'), add('inspiration', -2)], next: 'well' },
   lookIn: {
+    effects: [when({ notFlag: 'face_colour' }, count('faces')), flag('face_colour')],
     test: {
       stat: 'luck',
       success: { to: 'nightStorm', effects: [flag('saw_colour')] },
@@ -384,7 +414,11 @@ export const SECTIONS = {
       { id: 'out', to: 'stormDuel' },
     ],
   },
-  byStove: { mission: 'compas12', effects: [add('inspiration', 2)], next: 'dawnWell' },
+  byStove: {
+    mission: 'compas12',
+    effects: [count('people'), add('inspiration', 2)],
+    next: 'dawnWell',
+  },
   listenerFear: {
     choices: [
       { id: 'together', to: 'pact' },
@@ -392,6 +426,7 @@ export const SECTIONS = {
     ],
   },
   pact: {
+    effects: [count('people')],
     test: {
       stat: 'luck',
       success: { to: 'dawnWell', effects: [flag('listener_helped')] },
@@ -409,7 +444,16 @@ export const SECTIONS = {
       lose: 'colourDrinks',
     },
   },
-  colourWeak: { effects: [flag('colour_weak'), raise('skill')], next: 'dawnWell' },
+  colourWeak: {
+    effects: [
+      when({ notFlag: 'face_colour' }, count('faces')),
+      flag('face_colour'),
+      count('own'),
+      flag('colour_weak'),
+      raise('skill'),
+    ],
+    next: 'dawnWell',
+  },
   colourDrinks: { effects: [add('inspiration', -3)], next: 'dawnWell' },
   dawnWell: {
     choices: [
@@ -427,12 +471,18 @@ export const SECTIONS = {
     },
   },
   sendHome: {
-    effects: [flag('colour_home'), give('starglass'), add('inspiration', 3), add('luck', 1)],
+    effects: [
+      count('own'),
+      flag('colour_home'),
+      give('starglass'),
+      add('inspiration', 3),
+      add('luck', 1),
+    ],
     next: 'returnHome',
   },
   colourStays: { effects: [flag('colour_stays')], next: 'returnHome' },
   voiceSends: {
-    effects: [flag('voice_sent'), add('darkness', 2), raise('skill')],
+    effects: [count('listener'), flag('voice_sent'), add('darkness', 2), raise('skill')],
     next: 'returnHome',
   },
   returnHome: { next: 'announcement' },
@@ -457,7 +507,7 @@ export const SECTIONS = {
       failure: { to: 'event', effects: [add('inspiration', -1)] },
     },
   },
-  voiceLesson: { effects: [raise('skill'), add('darkness', 1)], next: 'event' },
+  voiceLesson: { effects: [count('listener'), raise('skill'), add('darkness', 1)], next: 'event' },
 
   // the lesson book: each lesson can be passed once; review is always there
   lessonBook: {
@@ -555,7 +605,10 @@ export const SECTIONS = {
       { id: 'argue', to: 'neighborArgue' },
     ],
   },
-  neighborApology: { effects: [add('luck', 1), flag('neighbor_friend')], next: 'dayEnd' },
+  neighborApology: {
+    effects: [count('people'), add('luck', 1), flag('neighbor_friend')],
+    next: 'dayEnd',
+  },
   neighborArgue: {
     test: {
       stat: 'luck',
@@ -563,7 +616,11 @@ export const SECTIONS = {
       failure: { to: 'dayEnd', effects: [add('inspiration', -3)] },
     },
   },
-  grandpa: { mission: 'chord_am', effects: [add('luck', 1), flag('ancestors')], next: 'dayEnd' },
+  grandpa: {
+    mission: 'chord_am',
+    effects: [count('people'), add('luck', 1), flag('ancestors')],
+    next: 'dayEnd',
+  },
   whisper: {
     choices: [
       { id: 'listen', to: 'dayEnd', effects: [add('darkness', 1), raise('skill')] },
@@ -622,7 +679,12 @@ export const SECTIONS = {
     },
   },
   ambushPeace: {
-    effects: [unflag('belyan_enemy'), flag('belyan_friend'), add('inspiration', 2)],
+    effects: [
+      count('people'),
+      unflag('belyan_enemy'),
+      flag('belyan_friend'),
+      add('inspiration', 2),
+    ],
     next: 'openMic',
   },
   ambushWon: {
@@ -643,7 +705,10 @@ export const SECTIONS = {
     ],
     next: 'openMic',
   },
-  ambushVoice: { effects: [add('darkness', 2), unflag('belyan_enemy')], next: 'openMic' },
+  ambushVoice: {
+    effects: [count('listener'), add('darkness', 2), unflag('belyan_enemy')],
+    next: 'openMic',
+  },
 
   openMic: {
     choices: [
@@ -678,16 +743,16 @@ export const SECTIONS = {
   },
   lostKristian: { effects: [add('inspiration', -2)], next: 'zannNote' },
   duet: {
-    effects: [add('luck', 2), add('inspiration', 2), flag('played_duet')],
+    effects: [count('people'), add('luck', 2), add('inspiration', 2), flag('played_duet')],
     next: 'zannNote',
   },
   ownSong: {
     showSong: true,
-    effects: [add('luck', 2), add('inspiration', 2), flag('played_own')],
+    effects: [count('own'), add('luck', 2), add('inspiration', 2), flag('played_own')],
     next: 'zannNote',
   },
   voicePlays: {
-    effects: [add('darkness', 2), add('inspiration', 2), flag('voice_played')],
+    effects: [count('listener'), add('darkness', 2), add('inspiration', 2), flag('voice_played')],
     next: 'zannNote',
   },
 
@@ -711,13 +776,21 @@ export const SECTIONS = {
     ],
   },
   zannLesson: {
+    effects: [count('people')],
     test: {
       stat: 'skill',
       success: { to: 'zannNight', effects: [flag('zann_learned')] },
       failure: { to: 'zannNight' },
     },
   },
-  zannWarning: { effects: [flag('zann_warned')], next: 'zannNight' },
+  zannWarning: {
+    effects: [
+      when({ notFlag: 'face_window' }, count('faces')),
+      flag('face_window'),
+      flag('zann_warned'),
+    ],
+    next: 'zannNight',
+  },
   zannNight: {
     choices: [
       { id: 'join', to: 'zannDuel' },
@@ -742,6 +815,7 @@ export const SECTIONS = {
     },
   },
   zannLook: {
+    effects: [when({ notFlag: 'face_window' }, count('faces')), flag('face_window')],
     test: {
       stat: 'luck',
       success: { to: 'zannDuel', effects: [flag('saw_beyond'), add('darkness', 1)] },
@@ -755,8 +829,20 @@ export const SECTIONS = {
       failure: { to: 'zannGone' },
     },
   },
-  zannVoice: { effects: [flag('voice_opened'), add('darkness', 2)], next: 'zannGone' },
-  zannDawn: { effects: [flag('zann_saved'), give('zannsheets'), add('luck', 1)], next: 'seaTrip' },
+  zannVoice: {
+    effects: [
+      when({ notFlag: 'face_window' }, count('faces')),
+      flag('face_window'),
+      count('listener'),
+      flag('voice_opened'),
+      add('darkness', 2),
+    ],
+    next: 'zannGone',
+  },
+  zannDawn: {
+    effects: [count('own'), flag('zann_saved'), give('zannsheets'), add('luck', 1)],
+    next: 'seaTrip',
+  },
   zannGone: { effects: [flag('zann_gone'), add('inspiration', -1)], next: 'seaTrip' },
 
   /* ---------- Part V½: the misty shore ----------
@@ -771,7 +857,16 @@ export const SECTIONS = {
       { id: 'group', to: 'stayGroup' },
     ],
   },
-  lighthouse: { mission: 'dorian', effects: [flag('knows_deep'), add('luck', 1)], next: 'harbour' },
+  lighthouse: {
+    mission: 'dorian',
+    effects: [
+      when({ notFlag: 'face_deep' }, count('faces')),
+      flag('face_deep'),
+      flag('knows_deep'),
+      add('luck', 1),
+    ],
+    next: 'harbour',
+  },
   harbour: {
     choices: [
       { id: 'hold', to: 'holdHand' },
@@ -816,6 +911,7 @@ export const SECTIONS = {
   },
   ledOut: {
     effects: [
+      count('own'),
       flag('viktoria_saved'),
       flag('viktoria_comes'),
       give('seashell'),
@@ -825,7 +921,14 @@ export const SECTIONS = {
   },
   lookedBack: { effects: [flag('sea_took'), add('inspiration', -2)], next: 'seaReturn' },
   deepVoice: {
-    effects: [flag('viktoria_comes'), flag('voice_deal_sea'), add('darkness', 2)],
+    effects: [
+      when({ notFlag: 'face_deep' }, count('faces')),
+      flag('face_deep'),
+      count('listener'),
+      flag('viktoria_comes'),
+      flag('voice_deal_sea'),
+      add('darkness', 2),
+    ],
     next: 'seaReturn',
   },
   stayGroup: { effects: [flag('sea_took')], next: 'seaReturn' },
@@ -843,8 +946,11 @@ export const SECTIONS = {
       },
     ],
   },
-  recipeVoice: { effects: [add('darkness', 1), flag('recipe_voice')], next: 'mom' },
-  recipeOwn: { effects: [restore('luck'), flag('recipe_own')], next: 'mom' },
+  recipeVoice: {
+    effects: [count('listener'), add('darkness', 1), flag('recipe_voice')],
+    next: 'mom',
+  },
+  recipeOwn: { effects: [count('own'), restore('luck'), flag('recipe_own')], next: 'mom' },
 
   mom: {
     choices: [
@@ -853,7 +959,7 @@ export const SECTIONS = {
     ],
   },
   tellMom: {
-    effects: [add('darkness', -2), add('inspiration', 2), flag('told_mom')],
+    effects: [count('people'), add('darkness', -2), add('inspiration', 2), flag('told_mom')],
     next: 'mineCall',
   },
   hideMom: { effects: [add('darkness', 1)], next: 'mineCall' },
@@ -869,7 +975,15 @@ export const SECTIONS = {
       { id: 'goIn', to: 'tunnels' },
     ],
   },
-  oldMiner: { effects: [flag('knows_echo')], next: 'mineEntrance' },
+  oldMiner: {
+    effects: [
+      when({ notFlag: 'face_echo' }, count('faces')),
+      flag('face_echo'),
+      count('people'),
+      flag('knows_echo'),
+    ],
+    next: 'mineEntrance',
+  },
   tunnels: {
     choices: [
       { id: 'countBeats', to: 'countBeats', requires: { flag: 'know_rhythm' } },
@@ -879,10 +993,24 @@ export const SECTIONS = {
       { id: 'shout', to: 'shoutName' },
     ],
   },
-  shoutName: { effects: [flag('echo_learned'), add('darkness', 1)], next: 'falseMom' },
+  shoutName: {
+    effects: [
+      when({ notFlag: 'face_echo' }, count('faces')),
+      flag('face_echo'),
+      flag('echo_learned'),
+      add('darkness', 1),
+    ],
+    next: 'falseMom',
+  },
   // the echo answers one beat late – countable, if you know how beats are counted
   countBeats: {
-    effects: [flag('counted_echo'), add('luck', 1)],
+    effects: [
+      when({ notFlag: 'face_echo' }, count('faces')),
+      flag('face_echo'),
+      count('own'),
+      flag('counted_echo'),
+      add('luck', 1),
+    ],
     next: 'foundMite',
   },
 
@@ -925,10 +1053,10 @@ export const SECTIONS = {
   },
   melodyFound: {
     mission: 'writeDown',
-    effects: [flag('own_melody'), add('inspiration', 2)],
+    effects: [count('own'), flag('own_melody'), add('inspiration', 2)],
     next: 'concertEve',
   },
-  melodyBorrowed: { effects: [add('darkness', 1)], next: 'concertEve' },
+  melodyBorrowed: { effects: [count('listener'), add('darkness', 1)], next: 'concertEve' },
 
   /* ---------- Part VII: the dark ---------- */
   concertEve: {
@@ -954,6 +1082,9 @@ export const SECTIONS = {
         to: 'darkTalk',
         requires: { anyFlag: ['knows_origin', 'saw_dark', 'professor_hint'] },
       },
+      // the Colour, the Old One, the Echo and what was behind the window are one
+      // thing seen four ways: meet three of them and it can be talked to whole
+      { id: 'fourVoices', to: 'fourVoices', requires: { counterMin: { faces: 3 } } },
       // what the practice room taught opens a door the dice cannot
       { id: 'answerMode', to: 'answerMode', requires: { flag: 'know_scales' } },
       { id: 'fight', to: 'darkDuel' },
@@ -966,13 +1097,37 @@ export const SECTIONS = {
   },
   // the interval hidden in the signal, heard by someone who knows intervals
   tritoneHeard: {
-    effects: [flag('knows_the_interval'), flag('professor_hint'), add('skill', 1)],
+    effects: [count('own'), flag('knows_the_interval'), flag('professor_hint'), add('skill', 1)],
     next: 'professor',
+  },
+
+  fourVoices: {
+    effects: [
+      flag('four_voices'),
+      flag('dark_understood'),
+      add('inspiration', 3),
+      add('darkness', -2),
+    ],
+    choices: [
+      // only someone who has been here before knows that the story is a circle
+      { id: 'circle', to: 'circleEnd', requires: { flag: 'second_reading' } },
+      { id: 'fight', to: 'darkDuel' },
+      {
+        id: 'play',
+        to: 'lightEnd',
+        requires: { item: 'feather', counterMin: { song: 3 } },
+      },
+    ],
   },
 
   // answering the Dark in its own mode – only for someone who knows modes
   answerMode: {
-    effects: [flag('spoke_its_tongue'), flag('dark_understood'), add('inspiration', 2)],
+    effects: [
+      count('own'),
+      flag('spoke_its_tongue'),
+      flag('dark_understood'),
+      add('inspiration', 2),
+    ],
     choices: [
       { id: 'fight', to: 'darkDuel' },
       {
@@ -1002,6 +1157,7 @@ export const SECTIONS = {
       yieldAfter: 4,
       enemyMods: [
         { flag: 'spoke_its_tongue', add: -2 },
+        { flag: 'four_voices', add: -2 },
         { stat: 'darkness' },
         { item: 'feather', add: -1 },
         { flag: 'professor_hint', add: -1 },
@@ -1031,12 +1187,15 @@ export const SECTIONS = {
     ],
   },
 
+  remembered: { effects: [flag('listener_remembers'), add('luck', 1)], next: 'dream' },
+
   /* ---------- Endings ---------- */
   lightEnd: { ending: 'light' },
   guitaristEnd: { ending: 'guitarist' },
   goodStartEnd: { ending: 'start' },
   puppetEnd: { ending: 'puppet' },
   silenceEnd: { ending: 'silence' },
+  circleEnd: { ending: 'circle' },
 }
 
 /* =====================================================

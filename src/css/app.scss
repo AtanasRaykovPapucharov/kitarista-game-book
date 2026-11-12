@@ -1570,3 +1570,20 @@ a.q-btn:focus-visible,
     transition: none;
   }
 }
+
+/* the voice, when the Dark has grown: its own line, and the way it hid */
+.gb-voice-line,
+.gb-way-hidden {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-style: italic;
+  color: color-mix(in srgb, #9b7ef0 75%, var(--gb-ink));
+}
+
+.gb-way-hidden {
+  margin: 4px 0 8px;
+  font-size: 0.92rem;
+  color: var(--gb-muted);
+}

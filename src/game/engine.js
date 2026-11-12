@@ -183,6 +183,7 @@ export function choose(state, choiceId) {
   const section = SECTIONS[state.section]
   const choice = section.choices?.find((c) => c.id === choiceId)
   if (!choice || !meets(state, choice.requires)) return state
+  if (!visibleChoices(state).some((c) => c.id === choiceId)) return state
   if (hasPendingChallenge(state) || pendingVerses(state) > 0) return state
   return enterSection(state, choice.to, choice.effects)
 }
@@ -254,10 +255,32 @@ export function resolveLesson(state, { score, total }) {
   return s
 }
 
+/* =====================================================
+   The ladder of the Dark. The more the reader leans on the voice, the more
+   of the book it takes:
+     3+  it hides one of the ways forward (never the last two);
+     6+  it speaks in the reader's place – a line of its own in each scene;
+     9+  it plays the duels: stronger hands, but not the reader's.
+===================================================== */
+export const DARK_STEPS = { hides: 3, speaks: 6, plays: 9 }
+export const darkStep = (state) => {
+  const d = state.stats?.darkness ?? 0
+  return d >= DARK_STEPS.plays ? 3 : d >= DARK_STEPS.speaks ? 2 : d >= DARK_STEPS.hides ? 1 : 0
+}
+
+/** The way the voice hides: the last choice that does not lead to it. */
+export function hiddenChoice(state, choices) {
+  if (darkStep(state) < 1 || choices.length < 3) return null
+  const own = choices.filter((c) => !c.effects?.some((e) => e.stat === 'darkness' && e.add > 0))
+  return own.length ? own[own.length - 1].id : null
+}
+
 export function visibleChoices(state) {
   const section = SECTIONS[state.section]
   if (!section.choices || hasPendingChallenge(state)) return []
-  return section.choices.filter((c) => meets(state, c.requires))
+  const open = section.choices.filter((c) => meets(state, c.requires))
+  const hidden = hiddenChoice(state, open)
+  return hidden ? open.filter((c) => c.id !== hidden) : open
 }
 
 /* ---------- tests (2d6 against a stat) ---------- */
@@ -390,8 +413,15 @@ export function duelRound(state, { bonus = 0 } = {}) {
   const d = s.duel
   const playerDice = rollDice(2)
   const enemyDice = rollDice(2)
-  const music = musicTopics(s).length ? Math.max(-1, Math.min(3, Math.round(bonus) || 0)) : 0
-  const playerTotal = sum(playerDice) + s.stats.skill + d.playerBonus + music
+  const voicePlays = darkStep(s) >= 3
+  // when the voice plays, the reader's own music move is not theirs to make
+  const music =
+    !voicePlays && musicTopics(s).length ? Math.max(-1, Math.min(3, Math.round(bonus) || 0)) : 0
+  const playerTotal = sum(playerDice) + s.stats.skill + d.playerBonus + music + (voicePlays ? 2 : 0)
+  if (voicePlays) {
+    s.counters.listener = (s.counters.listener ?? 0) + 1
+    s.flags.voice_played_duel = true
+  }
   const enemyTotal = sum(enemyDice) + d.enemySkill
   let result = 'tie'
   if (playerTotal > enemyTotal) {
@@ -411,6 +441,7 @@ export function duelRound(state, { bonus = 0 } = {}) {
     result,
     luck: null,
     music: music || null,
+    voice: voicePlays || null,
   })
   s.lastChanges = result === 'lose' ? [{ kind: 'stat', id: 'inspiration', delta: -2 }] : []
   finishDuelIfOver(s, def)

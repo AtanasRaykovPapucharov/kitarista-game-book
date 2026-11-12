@@ -8,6 +8,8 @@ import MiniFretboard from 'src/components/claude/MiniFretboard.vue'
 import { NOTE_NAMES, SCALES } from './toneAnalysis'
 import { cues, playChord, playDrum, playNote } from 'src/game/sound'
 import { DRUM_PATTERNS, savedDrumKit, savedKits } from 'src/game/drums'
+import { partFor, savedParts } from 'src/game/instruments'
+import { playInstrument } from 'src/game/sound'
 import { copyNotes, markPending } from './notation'
 
 /* The Composer: a key and a scale (Tones), the steps between its notes
@@ -65,6 +67,15 @@ const DRUM_BEATS = Object.keys(DRUM_PATTERNS)
 const myKit = ref(null)
 const hasMyKit = computed(() => !!savedDrumKit())
 const myKits = computed(() => savedKits().map((k) => k.name))
+
+/* Parts written in Bass, Brass and Strings can play along with the song.
+   Each is chosen by name; "mine" means whatever that box holds right now. */
+const FAMILIES = ['bass', 'brass', 'strings']
+const bandOn = ref(false)
+const band = ref({ bass: '', brass: '', strings: '' })
+const partsFor = (family) => savedParts(family).map((p) => p.name)
+const hasParts = computed(() => FAMILIES.some((f) => partsFor(f).length || partFor(f)))
+let loadedBand = {}
 const clicks = ref(false)
 const round = ref(0)
 const bars = computed(() => prog.value.length)
@@ -164,6 +175,26 @@ function removeBar(i) {
   prog.value = prog.value.filter((_, k) => k !== i)
   melody.value = [...melody.value.slice(0, i * PER_BAR), ...melody.value.slice((i + 1) * PER_BAR)]
   saved.value = false
+}
+
+/**
+ * The band for this step. A part is written in sixteenths, this grid in
+ * eighths, so one cell here is two there; a part shorter than the song
+ * repeats from its start.
+ */
+function playBandAt(i) {
+  const seconds = 60 / bpm.value / 2 // one cell of this grid
+  for (const [family, part] of Object.entries(loadedBand)) {
+    const len = Math.max(16, Number(part.steps) || 16)
+    const step = (i * 2) % len
+    for (const [midi, at, accent] of part.notes) {
+      if (at !== step) continue
+      playInstrument(part.instrument ?? (family === 'bass' ? 'bassElectric' : 'violin'), midi, {
+        gain: (part.level ?? 0.75) * (accent ? 1 : 0.68),
+        hold: Math.max(0.15, seconds * 2 * (part.hold ?? 1)),
+      })
+    }
+  }
 }
 
 /**
@@ -275,6 +306,7 @@ function pass() {
           if (i % PER_BAR === 0) playChord(prog.value[i / PER_BAR], { delay: 0 })
           if (clicks.value && i % 4 === 0) cues.tick(i / 4)
           if (drums.value) playDrumsAt(i)
+          if (bandOn.value) playBandAt(i)
           const cell = melody.value[i]
           if (cell) playNote(midis.value[cell.d], { gain: 0.4 })
         },
@@ -299,6 +331,15 @@ function pass() {
 
 function play() {
   if (playing.value) return stop()
+  loadedBand = {}
+  if (bandOn.value) {
+    for (const f of FAMILIES) {
+      const pick = band.value[f]
+      if (!pick) continue
+      const part = partFor(f, pick === 'mine' ? '' : pick)
+      if (part?.notes?.length) loadedBand[f] = part
+    }
+  }
   myKit.value = drumBeat.value.startsWith('drums:')
     ? savedDrumKit(drumBeat.value.slice(6))
     : savedDrumKit()
@@ -321,7 +362,7 @@ const written = computed(() => melody.value.filter(Boolean).length)
 /* The work is kept in this browser, so nothing is lost on the way to
    the Note sheet and back. */
 watch(
-  [root, scaleKey, bpm, prog, melody, loop, clicks, drums, drumBeat],
+  [root, scaleKey, bpm, prog, melody, loop, clicks, drums, drumBeat, bandOn, band],
   () => {
     try {
       localStorage.setItem(
@@ -336,6 +377,8 @@ watch(
           clicks: clicks.value,
           drums: drums.value,
           drumBeat: drumBeat.value,
+          band: bandOn.value,
+          bandPicks: band.value,
         }),
       )
     } catch {
@@ -363,6 +406,8 @@ onMounted(() => {
     loop.value = !!raw.loop
     clicks.value = !!raw.clicks
     drums.value = !!raw.drums
+    bandOn.value = !!raw.band
+    if (raw.bandPicks) band.value = { ...band.value, ...raw.bandPicks }
     drumBeat.value =
       raw.drumBeat === 'mine' || DRUM_BEATS.includes(raw.drumBeat) ? raw.drumBeat : DRUM_BEATS[0]
   } catch {
@@ -669,6 +714,26 @@ const positions = computed(() =>
           </option>
         </select>
       </label>
+      <label v-if="hasParts" class="composer__toggle">
+        <input v-model="bandOn" type="checkbox" />
+        <q-icon name="groups" size="18px" />
+        {{ t('composer.band') }}
+      </label>
+      <template v-if="bandOn">
+        <label v-for="f in FAMILIES" :key="f" class="gb-control composer__field">
+          <span>{{ t(`notebox.${f}.title`) }}</span>
+          <select
+            v-model="band[f]"
+            class="gb-select composer__select"
+            :aria-label="t(`notebox.${f}.title`)"
+          >
+            <option value="">{{ t('composer.noPart') }}</option>
+            <option v-if="partFor(f)" value="mine">{{ t('composer.myBeat') }}</option>
+            <option v-for="name in partsFor(f)" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </label>
+      </template>
+
       <router-link v-if="drums" to="/drums" class="gb-link composer__drumlink">
         {{ t('composer.ownBeat') }}
       </router-link>

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppDialog from 'src/components/AppDialog.vue'
-import { FAMILIES, RANGES } from 'src/game/instruments'
+import { FAMILIES, RANGES, deletePart, savePart, savedParts } from 'src/game/instruments'
 import { noteMachine, playInstrument, soundOn, toggleSound } from 'src/game/sound'
 import { NOTE_NAMES, SCALES } from './toneAnalysis'
 
@@ -52,6 +52,8 @@ const at = ref(-1)
 const recording = ref(false)
 const countIn = ref(true)
 const counting = ref(0)
+const parts = ref(savedParts(props.family)) // the lines saved under a name
+const partName = ref('')
 const showHelp = ref(false)
 
 const bars = computed(() => Math.ceil(steps.value / PER_BAR))
@@ -209,6 +211,63 @@ function armRecording() {
   counting.value = 4
 }
 
+/* ---------- lines saved under a name ---------- */
+
+/** What the box holds right now, in the shape the composer also reads. */
+function currentPart() {
+  return {
+    instrument: instrument.value,
+    root: root.value,
+    scale: scaleKey.value,
+    octaves: octaves.value,
+    baseOctave: baseOctave.value,
+    steps: steps.value,
+    bpm: bpm.value,
+    level: level.value,
+    hold: hold.value,
+    // the pitch itself is kept, so the line survives a change of scale
+    notes: Object.entries(notes).map(([k, v]) => {
+      const [row, step] = k.split(':').map(Number)
+      return [pitches.value[row], step, v.accent ? 1 : 0]
+    }),
+  }
+}
+
+function keepPart() {
+  const name = partName.value.trim()
+  if (!name) return
+  parts.value = savePart(name, props.family, currentPart())
+  partName.value = ''
+}
+
+function openPart(name) {
+  const part = parts.value.find((p) => p.name === name)?.part
+  if (!part) return
+  if (ids.value.includes(part.instrument)) instrument.value = part.instrument
+  root.value = Number.isInteger(part.root) ? part.root : root.value
+  if (scales.some((x) => x.key === part.scale)) scaleKey.value = part.scale
+  octaves.value = Math.min(3, Math.max(1, Number(part.octaves) || 2))
+  baseOctave.value = Math.min(5, Math.max(1, Number(part.baseOctave) || baseOctave.value))
+  steps.value = Math.min(MAX_STEPS, Math.max(PER_BAR, Number(part.steps) || PER_BAR))
+  if (part.bpm) bpm.value = part.bpm
+  if (part.level) level.value = part.level
+  if (part.hold) hold.value = part.hold
+  for (const k of Object.keys(notes)) delete notes[k]
+  // put every note back on the row that now carries its pitch
+  for (const [midi, step, accent] of part.notes ?? []) {
+    const row = pitches.value.indexOf(midi)
+    if (row >= 0) notes[keyOf(row, step)] = { accent: !!accent }
+  }
+  partName.value = name
+  save()
+  restartIfPlaying()
+}
+
+function removePart(name) {
+  parts.value = deletePart(name, props.family)
+  if (partName.value === name) partName.value = ''
+}
+
 function clearAll() {
   for (const k of Object.keys(notes)) delete notes[k]
   save()
@@ -304,6 +363,43 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
       <p class="nb-hint">{{ t('notebox.hint') }}</p>
       <p class="nb-hint">{{ t('notebox.keysHint') }}</p>
     </AppDialog>
+
+    <div class="gb-panel">
+      <label class="gb-control">
+        <span>{{ t('notebox.partName') }}</span>
+        <input
+          v-model="partName"
+          type="text"
+          class="gb-input nb-name-input"
+          :placeholder="t('notebox.partPlaceholder')"
+          maxlength="40"
+          @keyup.enter="keepPart"
+        />
+      </label>
+      <button
+        type="button"
+        class="gb-btn gb-btn--small"
+        :disabled="!partName.trim()"
+        @click="keepPart"
+      >
+        <q-icon name="bookmark_add" size="16px" class="q-mr-xs" />{{ t('drums.keepKit') }}
+      </button>
+
+      <ul v-if="parts.length" class="nb-parts">
+        <li v-for="p in parts" :key="p.name">
+          <button type="button" class="nb-part" @click="openPart(p.name)">{{ p.name }}</button>
+          <button
+            type="button"
+            class="nb-part-x"
+            :aria-label="t('notebox.removePart', { name: p.name })"
+            @click="removePart(p.name)"
+          >
+            <q-icon name="close" size="14px" />
+          </button>
+        </li>
+      </ul>
+      <span v-else class="nb-counting">{{ t('notebox.noParts') }}</span>
+    </div>
 
     <!-- what is playing, and in what key -->
     <div class="gb-panel">
@@ -532,6 +628,50 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
 .nb-counting {
   font-weight: 700;
   color: var(--gb-accent);
+}
+
+.nb-name-input {
+  width: 11rem;
+}
+
+.nb-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nb-parts li {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--gb-rule);
+  border-radius: 999px;
+}
+
+.nb-parts li:hover {
+  border-color: var(--gb-accent);
+}
+
+.nb-part {
+  padding: 3px 4px 3px 12px;
+  border: none;
+  background: transparent;
+  color: var(--gb-ink);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.nb-part-x {
+  display: grid;
+  place-items: center;
+  padding: 3px 8px 3px 2px;
+  border: none;
+  background: transparent;
+  color: var(--gb-muted);
+  cursor: pointer;
 }
 
 .nb-grid {

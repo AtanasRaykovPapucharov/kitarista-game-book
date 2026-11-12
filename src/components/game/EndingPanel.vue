@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useGameStore } from 'src/stores/game-store'
 import { useStory } from 'src/game/useStory'
-import { ENDINGS } from 'src/story/book'
+import { ENDINGS, leadingForce } from 'src/story/book'
 import { hintsFor } from 'src/game/hints'
 import { cues } from 'src/game/sound'
 import { useQuasar } from 'quasar'
@@ -26,6 +26,8 @@ const meta = computed(() => ENDINGS[id.value])
 // what could lead somewhere brighter next time
 const hints = computed(() => hintsFor(game.save))
 const found = computed(() => Object.keys(game.profile.endings).length)
+// which of the three forces led the reader here: the same ending, three colours
+const force = computed(() => leadingForce(game.save.counters))
 
 onMounted(() => cues.ending(meta.value?.tone))
 
@@ -40,6 +42,10 @@ function again() {
     <p class="ending__kicker">{{ t('play.ended') }}</p>
     <h2 class="ending__title">{{ ending(id).title }}</h2>
     <p class="ending__summary">{{ ending(id).summary }}</p>
+    <p class="ending__force">
+      <q-icon :name="{ listener: 'hearing', people: 'groups', own: 'person' }[force]" size="18px" />
+      {{ t(`forces.${id}.${force}`) }}
+    </p>
     <SongCard
       v-if="game.song.verses.length"
       :song="game.song"
@@ -150,5 +156,14 @@ function again() {
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
+}
+
+.ending__force {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-style: italic;
+  color: var(--gb-muted);
 }
 </style>

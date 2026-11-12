@@ -963,6 +963,8 @@ export default {
     },
   },
   composer: {
+    band: 'Other instruments',
+    noPart: 'None',
     myBeat: 'My own beat',
     drums: 'Drums',
     drumBeat: 'Drum beat',
@@ -1104,6 +1106,10 @@ export default {
     },
   },
   notebox: {
+    partName: 'Name of the part',
+    partPlaceholder: 'e.g. “Bass for the chorus”',
+    removePart: 'Delete “{name}”',
+    noParts: 'Give the part a name and save it, to use it in the Composer too.',
     howTo: 'How it works',
     hint: 'Every row is a note of the chosen scale, high to low. Click a square to place a note; click again for an accent; a third time clears it. That way a wrong note is hard to write.',
     keysHint:
@@ -1138,6 +1144,58 @@ export default {
     strings: {
       title: 'Strings',
       lead: 'Violin, viola and cello with a bow, or pizzicato with a finger. The bow swells slowly; the finger gives everything at once.',
+    },
+  },
+  forces: {
+    title: 'The three forces',
+    light: {
+      listener:
+        'The light came, but the voice that led you still sounds in it. Perhaps that is how it had to be.',
+      people:
+        'The light came from everyone who played before you – Grandpa, old Tsanko, Mum. You only let it through.',
+      own: 'The light was yours. No one played it for you.',
+    },
+    guitarist: {
+      listener:
+        'The audience applauds. Somewhere deep the voice applauds with them – and you are not sure whose hands they were.',
+      people: 'In the audience sit the people who taught you. You play for them.',
+      own: 'The song was yours from the first note to the last.',
+    },
+    start: {
+      listener: 'You play clean – with the hands the voice showed you.',
+      people:
+        'You play clean, like Grandpa. Your own song is still waiting, but you know whom to look for it with.',
+      own: 'You play clean and already hear your own tone. The song is close.',
+    },
+    puppet: {
+      listener: 'The voice won, because you listened to it most.',
+      people: 'The people who loved you still call your name. One day you may hear them.',
+      own: 'Something of yours stayed awake inside – small, stubborn, yours.',
+    },
+    silence: {
+      listener: 'The voice fell silent along with you.',
+      people: 'Grandpa’s guitar waits on the wall. One day someone will take it down again.',
+      own: 'The silence is yours. So will the next song be.',
+    },
+    circle: {
+      listener: 'The Dark remembers you – and this time you remember it.',
+      people: 'Everyone who played before you plays in the circle with you.',
+      own: 'You closed the circle with your own voice.',
+    },
+  },
+  darkLadder: {
+    hides: 'The voice has hidden one of the ways. You do not know which.',
+    plays:
+      'The voice plays instead of you: the hands are stronger (+2), but they are not yours. The music move is not yours to make.',
+    lines: {
+      0: '“I know the way better.”',
+      1: '“Don’t be afraid. I will speak for you.”',
+      2: '“I have read this page already. With your eyes.”',
+      3: '“Your strings are my strings.”',
+      4: '“Do you hear? That is no longer your breathing.”',
+      5: '“Leave it to me. You only watch.”',
+      6: '“How easy it is when you do not think.”',
+      7: '“A little longer and you will not remember it was ever otherwise.”',
     },
   },
   about: {

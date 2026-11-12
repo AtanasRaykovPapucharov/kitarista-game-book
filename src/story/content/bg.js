@@ -119,6 +119,11 @@ export default {
     start: { title: 'Добро начало', summary: 'Свири чисто, но твоята песен още чака да се роди.' },
     puppet: { title: 'Марионетка', summary: 'Гласът свири с твоите ръце. Ти гледаш отстрани.' },
     silence: { title: 'Тишина', summary: 'Вдъхновението угасна и китарата отиде под леглото.' },
+    circle: {
+      title: 'Кръгът',
+      summary:
+        'Видя Мрака цял и изсвири с него. Историята не свърши – затвори се и започна отново.',
+    },
   },
 
   illustrations: {
@@ -171,7 +176,8 @@ export default {
 function withEpilogue(sections) {
   const add = (key, extra) =>
     (sections[key] = { ...sections[key], text: [...sections[key].text, ...extra] })
-  for (const key of ['lightEnd', 'guitaristEnd', 'goodStartEnd']) add(key, epilogue.good)
+  for (const key of ['lightEnd', 'guitaristEnd', 'goodStartEnd', 'circleEnd'])
+    add(key, epilogue.good)
   add('puppetEnd', epilogue.dark)
   return sections
 }

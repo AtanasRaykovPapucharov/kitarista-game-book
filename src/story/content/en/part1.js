@@ -22,6 +22,7 @@ export default {
       'Outside, the stars burn unusually bright, as if they have drawn close to the window to peer in. From the living room comes the rustle of wrapping paper.',
     ],
     choices: {
+      remember: 'Listen to the voice that seems to know you',
       sneak: 'Peek into the living room – just for a moment',
       sleep: '“Impatience makes you weak. I am different.” Close your eyes',
     },

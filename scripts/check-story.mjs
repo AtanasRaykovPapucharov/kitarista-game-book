@@ -205,6 +205,8 @@ const endings = {}
 let stuck = 0
 for (let g = 0; g < GAMES; g++) {
   let s = E.newGame(E.rollHero())
+  // a third of readers come back for a second reading, as the app marks them
+  if (Math.random() < 0.33) s.flags.second_reading = true
   for (let guard = 0; s.status === 'playing' && guard < 800; guard++) {
     visited.add(s.section)
     const sec = SECTIONS[s.section]

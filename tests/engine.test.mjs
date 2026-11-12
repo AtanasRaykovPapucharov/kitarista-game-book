@@ -292,9 +292,14 @@ test('verses are written one at a time and counted', () => {
 
 test('with no inspiration left the story goes to the silent ending', () => {
   rolls(6, 6)
-  const s = E.resolveTest(at('byEar', { stats: { skill: 2, inspiration: 1, luck: 10, darkness: 0 } }))
+  const s = E.resolveTest(
+    at('byEar', { stats: { skill: 2, inspiration: 1, luck: 10, darkness: 0 } }),
+  )
   assert.equal(s.resolved.success, false)
-  assert.equal(SECTIONS[s.resolved.to]?.ending ?? s.resolved.to, SECTIONS.silenceEnd ? 'silence' : s.resolved.to)
+  assert.equal(
+    SECTIONS[s.resolved.to]?.ending ?? s.resolved.to,
+    SECTIONS.silenceEnd ? 'silence' : s.resolved.to,
+  )
 })
 
 /* ---------- saves ---------- */
@@ -361,6 +366,64 @@ test('every mission the book hands out is a mission that exists', () => {
 })
 
 test('every mission can be reached in the book', () => {
-  const given = new Set(Object.values(SECTIONS).map((s) => s.mission).filter(Boolean))
+  const given = new Set(
+    Object.values(SECTIONS)
+      .map((s) => s.mission)
+      .filter(Boolean),
+  )
   for (const id of Object.keys(MISSIONS)) assert.ok(given.has(id), `"${id}" is never handed out`)
+})
+
+/* ---------- the ladder of the Dark ---------- */
+
+const withDark = (section, darkness) => {
+  const s = at(section)
+  s.stats.darkness = darkness
+  return s
+}
+const manyChoices = Object.entries(SECTIONS).find(
+  ([, sec]) => (sec.choices ?? []).filter((c) => !c.requires).length >= 3,
+)
+
+test('below three darkness every way stays open', () => {
+  const [key] = manyChoices
+  const open = E.visibleChoices(withDark(key, 2)).length
+  assert.equal(open, SECTIONS[key].choices.filter((c) => !c.requires).length)
+})
+
+test('from three darkness the voice hides one way – and the hidden one cannot be taken', () => {
+  const [key] = manyChoices
+  const calm = E.visibleChoices(withDark(key, 0))
+  const dark = withDark(key, 3)
+  const shown = E.visibleChoices(dark)
+  assert.equal(shown.length, calm.length - 1)
+  const hidden = calm.find((c) => !shown.some((x) => x.id === c.id))
+  assert.equal(E.choose(dark, hidden.id).section, key, 'choosing it does nothing')
+})
+
+test('it never hides when only two ways are left', () => {
+  const two = Object.entries(SECTIONS).find(
+    ([, sec]) => (sec.choices ?? []).filter((c) => !c.requires).length === 2,
+  )
+  const [key] = two
+  assert.equal(E.visibleChoices(withDark(key, 9)).length, 2)
+})
+
+test('from nine darkness the voice plays the duel: stronger, but the music move is not yours', () => {
+  const s = E.enterSection(at(DUEL_KEY, { missions: { chord_c: 'done' } }), DUEL_KEY)
+  s.stats.darkness = 9
+  rolls(3, 3, 3, 3)
+  const after = E.duelRound(s, { bonus: 3 })
+  const r = after.duel ? after.duel.rounds.at(-1) : after.resolved
+  assert.equal(r.voice, true)
+  assert.equal(r.music ?? null, null, 'the reader’s own move does not count')
+  assert.equal(r.playerTotal, 6 + s.stats.skill + 2)
+  assert.equal(after.flags.voice_played_duel, true)
+})
+
+test('the darkness step is named by the number', () => {
+  assert.equal(E.darkStep({ stats: { darkness: 2 } }), 0)
+  assert.equal(E.darkStep({ stats: { darkness: 3 } }), 1)
+  assert.equal(E.darkStep({ stats: { darkness: 6 } }), 2)
+  assert.equal(E.darkStep({ stats: { darkness: 9 } }), 3)
 })

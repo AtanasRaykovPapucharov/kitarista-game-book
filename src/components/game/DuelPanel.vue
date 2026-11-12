@@ -1,4 +1,5 @@
 <script setup>
+import { darkStep } from 'src/game/engine'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGameStore } from 'src/stores/game-store'
@@ -35,6 +36,8 @@ function fight(bonus = 0) {
 /* a music move: answer a question from what was learned in the practice room */
 const asking = ref(false)
 const topics = computed(() => game.musicTopics)
+// at the top of the ladder the voice plays: stronger hands, but not yours
+const voicePlays = computed(() => darkStep(game.save) >= 3)
 const answered = (correct) => fight(correct ? 3 : -1)
 
 function settled() {
@@ -114,9 +117,13 @@ function luck() {
       @cancel="asking = false"
     />
 
+    <p v-if="voicePlays && !resolved" class="duel__voice" role="status">
+      <q-icon name="hearing" size="18px" />
+      {{ t('darkLadder.plays') }}
+    </p>
     <div v-if="!resolved && !asking" class="duel__actions">
       <button
-        v-if="topics.length"
+        v-if="topics.length && !voicePlays"
         type="button"
         class="gb-btn"
         :disabled="rolling"
@@ -221,5 +228,17 @@ function luck() {
   .duel__sides {
     gap: 12px;
   }
+}
+
+.duel__voice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--gb-dark, #7b5cd6);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, #7b5cd6 14%, transparent);
+  font-style: italic;
 }
 </style>

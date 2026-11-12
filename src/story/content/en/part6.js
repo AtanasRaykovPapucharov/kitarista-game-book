@@ -137,10 +137,11 @@ export default {
   tritoneHeard: {
     title: 'The interval',
     text: [
-      'The professor plays the recording again and everyone listens politely – noise, crackle, nothing. But you know how the distances between notes are measured now, and your ears do what you can’t stop them doing: they measure.',
-      'Between the two repeating tones there are six semitones. A tritone. The interval the Middle Ages called “the devil in music” and banned from church song, because it resolves nowhere – it hangs between two places.',
-      '“Sir,” you say, louder than you meant to. “That isn’t noise. That’s an interval. The same one, over and over.”',
-      'The room goes quiet. The professor looks at you for a long moment, then plays the recording again, this time without breathing.',
+      'The professor plays the recording again. Everyone listens politely, with the face people wear for someone else’s holiday story: noise, crackle, nothing.',
+      'But you can no longer just listen. Your fingers remember that evening over the fretboard in Tones – the two notes you marked that would not make peace. Six semitones. Neither near nor far. A sound that stands on the threshold and will not come in.',
+      'It is here too. In the noise two notes repeat and repeat – like someone knocking at a door who cannot decide whether to enter.',
+      '“Sir,” you say, louder than you meant to. “That isn’t noise. It’s an interval. The same one, from start to finish.”',
+      'The hall goes so quiet you can hear the projector hum. The professor takes off his glasses, looks at you for a long time and plays the recording again – this time without breathing.',
       '“Say that again,” he says softly. “Which interval?”',
     ],
   },
@@ -148,25 +149,53 @@ export default {
   countBeats: {
     title: 'Counting',
     text: [
-      'You stand still in the dark and do what you taught yourself to do over a sheet of music: you count.',
-      'Mum’s voice calls from the left. One, two, three. It answers itself from the right – but late. Not much. Exactly one beat.',
-      'A real voice doesn’t keep time. A real voice calls when it wants to, not on the beat.',
-      'You turn your back on the one that counts and walk towards the other – the one calling raggedly, out of breath, like a person.',
+      'You stand still in the dark and do what you do over a sheet of music: you count.',
+      'Ahead, Mum’s voice: “{hero}?” One, two. To the right, Mite calling his dog. One, two. Then Mum again, and Mite again – each time after exactly two beats, even as the pendulum of Grandma’s wall clock.',
+      'Only the crying on the left keeps no time. It stops when the child draws breath, hiccups, starts again too soon. Choked and uneven.',
+      'The things in the rock are counting. A living child is not.',
+      'You turn your back on the even voices and walk towards the uneven one. The lantern trembles, gravel crunches under your shoes, and the crying comes closer – and more real.',
     ],
   },
 
   answerMode: {
     title: 'In its own tongue',
     text: [
-      'The Dark sings. The same melody that has followed you since your birthday – and now, for the first time, you hear what it is.',
-      'It isn’t chaos. Phrygian dominant: a half step up from the root, then a leap. Old Tsanko’s mode, the mode of the old songs, of everything that sounds close and foreign at once.',
-      'You lift the guitar and answer it. In the same mode. Not to fight – to say: I understand you.',
-      'The Dark stops. And in the silence that follows you hear, for the first time, not a threat but something else: surprise. Perhaps relief.',
+      'The Dark sings. The same melody that has followed you since the night before your birthday – and for the first time you hear it not as fear but as music.',
+      'A half step up, then a leap, then down again, slowly, like feet on an old stone stair. You know that stair. The old songs of the Balkans walk it, and the lament of flamenco, and whatever old Tsanko played in his attic room. Only now it is enormous, and the sky is singing it.',
+      'You lift the guitar and answer. The same steps, the same stair. Not to fight. To say: I hear you.',
+      'The Dark falls silent. In the quiet that follows there is no threat. There is something else – like the breath of someone who has talked to himself for a long time and suddenly realises somebody was listening.',
       '“No one has ever answered me,” it says. And it sounds less enormous.',
     ],
     choices: {
-      fight: 'Strike anyway – but now you know who it is',
+      fight: 'Strike it anyway – but now you know who it is',
       play: 'Play your own song',
+    },
+  },
+
+  remembered: {
+    title: 'Familiar',
+    text: [
+      'You lie in the dark and wait for sleep. But before it comes the voice – and this time it is not a stranger.',
+      '“You,” it says, and there is something like a smile in the word. “You have been here before. I remember your hands. I remember how you stopped – or how you didn’t.”',
+      'You don’t understand how it knows. But somewhere in you there is a memory too: a string ringing, and a night that has already ended once.',
+      '“This time,” it adds softly, “listen carefully. The story is a circle. Only someone who has walked it can see where it closes.”',
+    ],
+  },
+
+  fourVoices: {
+    title: 'A conversation of four voices',
+    text: [
+      'The dark opens – and instead of one face you see four.',
+      'The nameless Colour from the well. The Old One who breathed under the sea. The Echo that called with your mother’s voice. And the thing behind old Tsanko’s window, beyond the wall where there is no city.',
+      '“We are not four,” they say with one voice. “We are one. You only met us from four sides – like someone walking round a mountain who thinks they have seen four mountains.”',
+      '“We drank because we were hungry. We breathed because we were alone. We imitated because we did not know how to sing. We watched because no one ever watched us.”',
+      'And for the first time you understand: the Dark is not evil. The Dark is vast, lonely and clumsy. Like a child who does not know how to ask.',
+      '“You saw us whole,” they say. “No one has ever seen us whole.”',
+    ],
+    choices: {
+      circle: '“I know how this ends. I have been here. Let us close it together.”',
+      fight: 'Stand against them once more – but now you know who they are',
+      play: 'Play them your own song',
     },
   },
 
@@ -194,6 +223,7 @@ export default {
       },
     ],
     choices: {
+      fourVoices: 'Speak to all four voices at once',
       answerMode: 'Answer it in its own mode',
       ask: '“What do you want?”',
       fight: 'Stand up to the Dark',
@@ -302,6 +332,17 @@ export default {
       'Only you are watching it all from the side, as if through thick glass – your hands move, but you aren’t moving them.',
       '“Thank you. I know,” the voice says with your mouth when someone praises you.',
       'Somewhere deep inside, a [boy|girl|child] is waiting to wake up. Maybe some day someone will call [him|her|them] by [his|her|their] name – with a voice strong enough to reach the bottom of the dark.',
+    ],
+  },
+
+  circleEnd: {
+    title: 'The Circle',
+    text: [
+      'You lift the guitar – and you play neither against the Dark nor for it. You play with it.',
+      'The first note you heard on the night before your birthday comes back to you. Only now you know where it came from: from the Dark itself, waiting for someone to answer.',
+      'The four voices sing with you. The Colour gives its light back. The Old One lets the sea go. The Echo sings its own words for the first time. And the thing behind the window opens the wall – and beyond it there is a town, small and warm, with windows where someone is playing.',
+      'Somewhere far away, on the night before a birthday, a child falls asleep – and in the noise between the stars hears something like a note.',
+      'The story does not end. It closes. And begins again – but this time the Dark knows there will be someone to hear it.',
     ],
   },
 

@@ -131,6 +131,11 @@ export default {
       title: 'Silence',
       summary: 'Your inspiration died out and the guitar went under the bed.',
     },
+    circle: {
+      title: 'The Circle',
+      summary:
+        'You saw the Dark whole and played with it. The story did not end – it closed, and began again.',
+    },
   },
 
   illustrations: {
@@ -184,7 +189,8 @@ export default {
 function withEpilogue(sections) {
   const add = (key, extra) =>
     (sections[key] = { ...sections[key], text: [...sections[key].text, ...extra] })
-  for (const key of ['lightEnd', 'guitaristEnd', 'goodStartEnd']) add(key, epilogue.good)
+  for (const key of ['lightEnd', 'guitaristEnd', 'goodStartEnd', 'circleEnd'])
+    add(key, epilogue.good)
   add('puppetEnd', epilogue.dark)
   return sections
 }

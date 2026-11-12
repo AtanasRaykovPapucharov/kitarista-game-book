@@ -137,8 +137,12 @@ export const useGameStore = defineStore('game', {
     },
 
     start(hero) {
+      // a reader who has finished the book before is remembered by the Listener
+      const returning = Object.keys(this.profile.endings ?? {}).length > 0
       this.profile.adventures += 1
-      this.commit(engine.newGame(hero))
+      const game = engine.newGame(hero)
+      if (returning) game.flags = { ...game.flags, second_reading: true }
+      this.commit(game)
     },
 
     choose(choiceId) {
