@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppDialog from 'src/components/AppDialog.vue'
+import FieldHelp from './FieldHelp.vue'
 import { FAMILIES, RANGES, STYLES_OF, deletePart, savePart, savedParts } from 'src/game/instruments'
 import { noteMachine, playInstrument, soundOn, toggleSound } from 'src/game/sound'
 import { NOTE_NAMES, SCALES } from './toneAnalysis'
@@ -376,7 +377,7 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
 
     <div class="gb-panel">
       <label class="gb-control">
-        <span>{{ t('notebox.partName') }}</span>
+        <FieldHelp :label="t('notebox.partName')" :help="t('help.partName')" />
         <input
           v-model="partName"
           type="text"
@@ -414,28 +415,28 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
     <!-- what is playing, and in what key -->
     <div class="gb-panel">
       <label class="gb-control">
-        <span>{{ t('notebox.instrument') }}</span>
+        <FieldHelp :label="t('notebox.instrument')" :help="t('help.instrument')" />
         <select v-model="instrument" class="gb-select">
           <option v-for="id in ids" :key="id" :value="id">{{ t(`notebox.kit.${id}`) }}</option>
         </select>
       </label>
 
       <label class="gb-control">
-        <span>{{ t('notebox.style') }}</span>
+        <FieldHelp :label="t('notebox.style')" :help="t('help.style')" />
         <select v-model="style" class="gb-select">
           <option v-for="k in styles" :key="k" :value="k">{{ t(`notebox.styles.${k}`) }}</option>
         </select>
       </label>
 
       <label class="gb-control">
-        <span>{{ t('composer.key') }}</span>
+        <FieldHelp :label="t('composer.key')" :help="t('help.root')" />
         <select v-model.number="root" class="gb-select">
           <option v-for="(n, i) in NOTE_NAMES" :key="n" :value="i">{{ n }}</option>
         </select>
       </label>
 
       <label class="gb-control">
-        <span>{{ t('composer.scale') }}</span>
+        <FieldHelp :label="t('composer.scale')" :help="t('help.scale')" />
         <select v-model="scaleKey" class="gb-select">
           <option v-for="s in scales" :key="s.key" :value="s.key">
             {{ t(`tones.scales.${s.key}`) }}
@@ -444,7 +445,7 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
       </label>
 
       <label class="gb-control">
-        <span>{{ t('notebox.octaves') }}</span>
+        <FieldHelp :label="t('notebox.octaves')" :help="t('help.octaves')" />
         <select v-model.number="octaves" class="gb-select">
           <option :value="1">1</option>
           <option :value="2">2</option>
@@ -453,7 +454,7 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
       </label>
 
       <label class="gb-control">
-        <span>{{ t('notebox.from') }}</span>
+        <FieldHelp :label="t('notebox.from')" :help="t('help.from')" />
         <select v-model.number="baseOctave" class="gb-select">
           <option v-for="o in [1, 2, 3, 4, 5]" :key="o" :value="o">{{ o }}</option>
         </select>
@@ -468,7 +469,7 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
       </button>
 
       <label class="gb-control">
-        <span>{{ t('drums.tempo') }}</span>
+        <FieldHelp :label="t('drums.tempo')" :help="t('help.tempo')" />
         <input
           v-model.number="bpm"
           type="number"
@@ -480,7 +481,10 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
       </label>
 
       <label class="gb-control">
-        <span>{{ t('drums.swing', { n: Math.round(swing * 100) }) }}</span>
+        <FieldHelp
+          :label="t('drums.swing', { n: Math.round(swing * 100) })"
+          :help="t('help.swing')"
+        />
         <input v-model.number="swing" type="range" min="0" max="0.4" step="0.02" class="gb-range" />
       </label>
 
@@ -548,12 +552,12 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
       </button>
 
       <label class="gb-control">
-        <span>{{ t('drums.level') }}</span>
+        <FieldHelp :label="t('drums.level')" :help="t('help.level')" />
         <input v-model.number="level" type="range" min="0.1" max="1" step="0.05" class="gb-range" />
       </label>
 
       <label class="gb-control">
-        <span>{{ t('notebox.hold') }}</span>
+        <FieldHelp :label="t('notebox.hold')" :help="t('help.hold')" />
         <input v-model.number="hold" type="range" min="0.25" max="2" step="0.05" class="gb-range" />
       </label>
     </div>

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppDialog from 'src/components/AppDialog.vue'
+import FieldHelp from './FieldHelp.vue'
 import {
   DRUMS,
   DRUM_IDS,
@@ -396,7 +397,7 @@ watch(
     <!-- the transport -->
     <div class="dm__bar gb-panel">
       <label class="gb-control">
-        <span>{{ t('drums.kitName') }}</span>
+        <FieldHelp :label="t('drums.kitName')" :help="t('help.kitName')" />
         <input
           v-model="kitName"
           type="text"
@@ -445,7 +446,7 @@ watch(
       </button>
 
       <label class="gb-control">
-        <span>{{ t('drums.tempo') }}</span>
+        <FieldHelp :label="t('drums.tempo')" :help="t('help.tempo')" />
         <input
           v-model.number="bpm"
           type="number"
@@ -457,12 +458,15 @@ watch(
       </label>
 
       <label class="gb-control dm__field--wide">
-        <span>{{ t('drums.swing', { n: Math.round(swing * 100) }) }}</span>
+        <FieldHelp
+          :label="t('drums.swing', { n: Math.round(swing * 100) })"
+          :help="t('help.swing')"
+        />
         <input v-model.number="swing" type="range" min="0" max="0.4" step="0.02" class="gb-range" />
       </label>
 
       <label class="gb-control">
-        <span>{{ t('drums.pattern') }}</span>
+        <FieldHelp :label="t('drums.pattern')" :help="t('help.pattern')" />
         <select v-model="pattern" class="gb-select" @change="loadPattern(pattern)">
           <option value="">{{ t('drums.choose') }}</option>
           <option v-for="name in Object.keys(DRUM_PATTERNS)" :key="name" :value="name">
@@ -530,7 +534,10 @@ watch(
       </div>
 
       <label class="gb-control dm__field--wide">
-        <span>{{ t('drums.human', { n: Math.round(human * 100) }) }}</span>
+        <FieldHelp
+          :label="t('drums.human', { n: Math.round(human * 100) })"
+          :help="t('help.human')"
+        />
         <input v-model.number="human" type="range" min="0" max="0.6" step="0.05" class="gb-range" />
       </label>
 
@@ -562,7 +569,7 @@ watch(
         {{ t(`drums.kit.${row.id}`) }}
       </h3>
       <label class="gb-control dm__field--wide">
-        <span>{{ t('drums.level') }}</span>
+        <FieldHelp :label="t('drums.level')" :help="t('help.level')" />
         <input
           v-model.number="row.level"
           type="range"
@@ -573,7 +580,7 @@ watch(
         />
       </label>
       <label class="gb-control dm__field--wide">
-        <span>{{ t('drums.tune') }}</span>
+        <FieldHelp :label="t('drums.tune')" :help="t('help.tune')" />
         <input
           v-model.number="row.tune"
           type="range"
@@ -584,7 +591,7 @@ watch(
         />
       </label>
       <label class="gb-control dm__field--wide">
-        <span>{{ t('drums.decay') }}</span>
+        <FieldHelp :label="t('drums.decay')" :help="t('help.decay')" />
         <input
           v-model.number="row.decay"
           type="range"

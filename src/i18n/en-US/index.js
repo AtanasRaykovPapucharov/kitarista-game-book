@@ -1231,6 +1231,33 @@ export default {
     tunnels: 'You remember the tunnels. You remember that Mum’s voice here is not Mum’s.',
     finalDream: 'All of this has happened before. Only the end can be different.',
   },
+  help: {
+    partName: 'Name what you have written, so you can open it again and use it in the Composer.',
+    kitName: 'Name the beat, so you can open it again and use it in the Composer.',
+    instrument: 'Which instrument plays the rows. Each has its own range and its own colour.',
+    style:
+      'How the string is touched or the breath is blown: bowed, plucked, short, muted. The same note sounds different.',
+    root: 'The note the scale starts from. It gives the feeling of “home”.',
+    scale:
+      'Which notes sound good together. If you are unsure, the minor pentatonic is hard to get wrong.',
+    octaves:
+      'How many octaves the ladder covers. More octaves mean more rows and a wider leap from lowest to highest.',
+    from: 'Which octave the ladder starts at. A smaller number means a lower sound.',
+    tempo: 'How fast everything goes, in beats per minute. 60 is one second a beat.',
+    swing:
+      'Pushes every second step a little late, the way jazz and blues are played. At 0% everything is even.',
+    level: 'How loud it sounds.',
+    hold: 'How long each note is held. Short sounds clipped, long sounds joined up.',
+    tune: 'Tunes the drum up or down without changing which drum it is.',
+    decay: 'How quickly the hit dies away. Short is dry, long rings on.',
+    human: 'Adds a small difference to each hit, so it does not sound like a machine.',
+    pattern: 'A ready-made beat to start from. You can change it afterwards.',
+    barChord:
+      'The chord that sounds through this whole bar. Only chords from the chosen key are offered.',
+    drumBeat:
+      'Which drum beat runs under the song. “My own beat” is whatever is in Drums right now.',
+    bandPart: 'Which of your parts from this family plays along with the song.',
+  },
   about: {
     title: 'About',
     body: 'Kitarista is built with Quasar, Vue 3, Pinia and vue-i18n. The game-book “While You Listen to the Stars” is based on a story by Atanas Papucharov.',

@@ -1,4 +1,5 @@
 <script setup>
+import FieldHelp from './FieldHelp.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -534,13 +535,13 @@ const positions = computed(() =>
     <p class="composer__hint">{{ t('composer.step1hint') }}</p>
     <div class="composer__row gb-panel">
       <label class="gb-control composer__field">
-        <span>{{ t('composer.key') }}</span>
+        <FieldHelp :label="t('composer.key')" :help="t('help.root')" />
         <select v-model.number="root" class="gb-select composer__select">
           <option v-for="(n, i) in NOTE_NAMES" :key="n" :value="i">{{ n }}</option>
         </select>
       </label>
       <label class="gb-control composer__field">
-        <span>{{ t('composer.scale') }}</span>
+        <FieldHelp :label="t('composer.scale')" :help="t('help.scale')" />
         <select v-model="scaleKey" class="gb-select composer__select">
           <option v-for="s in scales" :key="s.key" :value="s.key">
             {{ t(`tones.scales.${s.key}`) }}
@@ -548,7 +549,7 @@ const positions = computed(() =>
         </select>
       </label>
       <label class="gb-control composer__field">
-        <span>{{ t('composer.tempo') }}</span>
+        <FieldHelp :label="t('composer.tempo')" :help="t('help.tempo')" />
         <input
           v-model.number="bpm"
           type="number"
@@ -703,7 +704,7 @@ const positions = computed(() =>
         {{ t('composer.drums') }}
       </label>
       <label v-if="drums" class="gb-control composer__field">
-        <span class="sr-only">{{ t('composer.drumBeat') }}</span>
+        <FieldHelp :label="t('composer.drumBeat')" :help="t('help.drumBeat')" />
         <select
           v-model="drumBeat"
           class="gb-select composer__select"
@@ -723,7 +724,7 @@ const positions = computed(() =>
       </label>
       <template v-if="bandOn">
         <label v-for="f in FAMILIES" :key="f" class="gb-control composer__field">
-          <span>{{ t(`notebox.${f}.title`) }}</span>
+          <FieldHelp :label="t(`notebox.${f}.title`)" :help="t('help.bandPart')" />
           <select
             v-model="band[f]"
             class="gb-select composer__select"
