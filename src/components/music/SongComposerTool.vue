@@ -531,7 +531,10 @@ const positions = computed(() =>
 
 <template>
   <section class="composer">
-    <h3 class="composer__step"><span>1</span> {{ t('composer.step1') }}</h3>
+    <h3 class="composer__step">
+      <span>1</span> {{ t('composer.sec1') }}
+      <small>{{ t('composer.step1') }}</small>
+    </h3>
     <p class="composer__hint">{{ t('composer.step1hint') }}</p>
     <div class="composer__row gb-panel">
       <label class="gb-control composer__field">
@@ -580,7 +583,10 @@ const positions = computed(() =>
     </p>
     <div class="composer__board"><MiniFretboard :positions="positions" /></div>
 
-    <h3 class="composer__step"><span>2</span> {{ t('composer.chords') }}</h3>
+    <h3 class="composer__step">
+      <span>2</span> {{ t('composer.sec2') }}
+      <small>{{ t('composer.chords') }}</small>
+    </h3>
     <p class="composer__hint">{{ t('composer.chordsHint') }}</p>
     <div class="composer__prog">
       <div
@@ -634,7 +640,7 @@ const positions = computed(() =>
       </button>
     </div>
 
-    <h3 class="composer__step"><span>3</span> {{ t('composer.melody') }}</h3>
+    <h3 class="composer__step"><span>3</span> {{ t('composer.sec3') }}</h3>
     <p class="composer__hint">{{ t('composer.melodyHint') }}</p>
     <div class="composer__lengths" role="group" :aria-label="t('composer.noteLength')">
       <span class="composer__lengths-label">{{ t('composer.noteLength') }}</span>
@@ -688,16 +694,40 @@ const positions = computed(() =>
         <q-icon :name="playing ? 'stop' : 'play_arrow'" size="18px" class="q-mr-xs" />
         {{ playing ? t('composer.stop') : t('composer.play') }}
       </button>
+      <span v-if="playing && loop" class="composer__round">{{
+        t('composer.round', { n: round })
+      }}</span>
+      <button type="button" class="gb-btn" @click="surprise">
+        <q-icon name="casino" size="16px" class="q-mr-xs" />{{ t('composer.surprise') }}
+      </button>
+      <button type="button" class="gb-btn" :disabled="!history.length" @click="undo">
+        <q-icon name="undo" size="16px" class="q-mr-xs" />{{ t('composer.undo') }}
+      </button>
+      <button type="button" class="gb-btn" :disabled="!written" @click="clear">
+        {{ t('composer.clear') }}
+      </button>
+
+      <!-- how the song is heard, kept together at the right end of the row -->
+      <label class="composer__toggle composer__toggle--right">
+        <input v-model="clicks" type="checkbox" />
+        <q-icon name="av_timer" size="18px" />
+        {{ t('composer.click') }}
+      </label>
       <label class="composer__toggle">
         <input v-model="loop" type="checkbox" />
         <q-icon name="repeat" size="18px" />
         {{ t('composer.loop') }}
       </label>
-      <label class="composer__toggle">
-        <input v-model="clicks" type="checkbox" />
-        <q-icon name="av_timer" size="18px" />
-        {{ t('composer.click') }}
-      </label>
+    </div>
+
+    <h3 class="composer__step">
+      <span>4</span> {{ t('composer.sec4') }}
+      <small>{{ t('composer.sec4sub') }}</small>
+    </h3>
+    <p class="composer__hint">{{ t('composer.sec4hint') }}</p>
+
+    <!-- the beat itself -->
+    <div class="composer__actions gb-panel">
       <label class="composer__toggle">
         <input v-model="drums" type="checkbox" />
         <q-icon name="album" size="18px" />
@@ -717,11 +747,19 @@ const positions = computed(() =>
           </option>
         </select>
       </label>
+      <router-link v-if="drums" to="/drums" class="gb-link composer__drumlink">
+        {{ t('composer.ownBeat') }}
+      </router-link>
+    </div>
+
+    <!-- who else plays along -->
+    <div class="composer__actions gb-panel">
       <label v-if="hasParts" class="composer__toggle">
         <input v-model="bandOn" type="checkbox" />
         <q-icon name="groups" size="18px" />
         {{ t('composer.band') }}
       </label>
+      <span v-else class="composer__hint">{{ t('composer.noParts') }}</span>
       <template v-if="bandOn">
         <label v-for="f in FAMILIES" :key="f" class="gb-control composer__field">
           <FieldHelp :label="t(`notebox.${f}.title`)" :help="t('help.bandPart')" />
@@ -736,25 +774,9 @@ const positions = computed(() =>
           </select>
         </label>
       </template>
-
-      <router-link v-if="drums" to="/drums" class="gb-link composer__drumlink">
-        {{ t('composer.ownBeat') }}
-      </router-link>
-      <span v-if="playing && loop" class="composer__round">{{
-        t('composer.round', { n: round })
-      }}</span>
-      <button type="button" class="gb-btn" @click="surprise">
-        <q-icon name="casino" size="16px" class="q-mr-xs" />{{ t('composer.surprise') }}
-      </button>
-      <button type="button" class="gb-btn" :disabled="!history.length" @click="undo">
-        <q-icon name="undo" size="16px" class="q-mr-xs" />{{ t('composer.undo') }}
-      </button>
-      <button type="button" class="gb-btn" :disabled="!written" @click="clear">
-        {{ t('composer.clear') }}
-      </button>
     </div>
 
-    <h3 class="composer__step"><span>4</span> {{ t('composer.step4') }}</h3>
+    <h3 class="composer__step"><span>5</span> {{ t('composer.step4') }}</h3>
     <div class="composer__actions gb-panel gb-panel--quiet">
       <button
         v-if="game.save"
@@ -848,6 +870,13 @@ const positions = computed(() =>
   font-family: var(--gb-serif);
   font-size: 1.2rem;
   font-weight: 700;
+}
+
+.composer__step small {
+  font-family: var(--gb-sans);
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--gb-muted);
 }
 
 .composer__step span {
@@ -957,6 +986,10 @@ const positions = computed(() =>
 .composer__add:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.composer__toggle--right {
+  margin-left: auto;
 }
 
 .composer__toggle {

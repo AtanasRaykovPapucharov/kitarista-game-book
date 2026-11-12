@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 /*
   A label that explains itself.
@@ -20,6 +21,7 @@ defineProps({
 /* Three ways in, and they must not fight each other: the mouse opens it
    while it is there, the keyboard while the label has focus, and a tap pins
    it open until the next tap. */
+const { t } = useI18n()
 const hovering = ref(false)
 const focused = ref(false)
 const pinned = ref(false)
@@ -39,17 +41,20 @@ const onTap = () => {
 <template>
   <span v-if="!help" class="fh__plain">{{ label }}</span>
 
-  <span
-    v-else
-    class="fh"
-    @mouseenter="hovering = true"
-    @mouseleave="hovering = false"
-    @focusin="focused = true"
-    @focusout="onBlur"
-  >
-    <button type="button" class="fh__label" :aria-expanded="open" :title="help" @click="onTap">
-      {{ label }}
-      <q-icon name="info" size="13px" class="fh__icon" aria-hidden="true" />
+  <span v-else class="fh">
+    {{ label }}
+    <button
+      type="button"
+      class="fh__btn"
+      :aria-label="t('help.about', { field: label })"
+      :aria-expanded="open"
+      @mouseenter="hovering = true"
+      @mouseleave="hovering = false"
+      @focus="focused = true"
+      @blur="onBlur"
+      @click="onTap"
+    >
+      <q-icon name="info" size="14px" />
     </button>
     <span v-show="open" class="fh__note" role="note">{{ help }}</span>
   </span>
@@ -59,33 +64,30 @@ const onTap = () => {
 .fh {
   position: relative;
   display: inline-flex;
+  align-items: center;
 }
 
 .fh__plain {
   display: inline-block;
 }
 
-.fh__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
+/* only the icon carries the note, so the label reads as a label */
+.fh__btn {
+  display: inline-grid;
+  place-items: center;
   padding: 0;
+  margin-left: 3px;
   border: none;
   background: transparent;
   color: inherit;
-  font: inherit;
-  text-align: left;
-  border-bottom: 1px dotted currentColor;
+  opacity: 0.55;
   cursor: help;
 }
 
-.fh__icon {
-  opacity: 0.6;
-}
-
-.fh__label:hover .fh__icon,
-.fh__label:focus-visible .fh__icon {
+.fh__btn:hover,
+.fh__btn:focus-visible {
   opacity: 1;
+  color: var(--gb-accent);
 }
 
 /* the note itself: above the field, so it never covers what is being set */

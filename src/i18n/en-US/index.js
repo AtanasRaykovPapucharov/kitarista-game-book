@@ -963,6 +963,14 @@ export default {
     },
   },
   composer: {
+    noParts: 'Write a part in Bass, Brass or Strings to have them play along.',
+    sec1: 'Mode',
+    sec2: 'Harmony',
+    sec3: 'Melody',
+    sec4: 'Rhythm',
+    sec4sub: 'Beat, drums and other instruments',
+    sec4hint:
+      'Who plays with you: the drums hold the pulse, and the parts from Bass, Brass and Strings run along with the melody.',
     band: 'Other instruments',
     noPart: 'None',
     myBeat: 'My own beat',
@@ -1232,6 +1240,7 @@ export default {
     finalDream: 'All of this has happened before. Only the end can be different.',
   },
   help: {
+    about: 'What “{field}” means',
     partName: 'Name what you have written, so you can open it again and use it in the Composer.',
     kitName: 'Name the beat, so you can open it again and use it in the Composer.',
     instrument: 'Which instrument plays the rows. Each has its own range and its own colour.',
