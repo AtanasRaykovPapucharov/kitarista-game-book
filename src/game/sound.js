@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { DRUMS } from './drums'
-import { INSTRUMENTS } from './instruments'
+import { playStyled } from './instruments'
 import { createAudioContext, stringBuffer } from 'src/components/music/guitarSynth'
 import { voiceChord } from 'src/components/claude/music'
 import { KEYS, readJson, writeJson } from 'src/services/storage'
@@ -385,7 +385,7 @@ export const cues = {
 
 /** One note on one instrument, now. Used when a key or a pad is pressed. */
 export function playInstrument(id, midi, opts = {}) {
-  play((dest, t0) => INSTRUMENTS[id]?.play(ctx, dest, t0, { midi, ...opts }))
+  play((dest, t0) => playStyled(ctx, dest, t0, { id, midi, ...opts }))
 }
 
 /**
@@ -414,7 +414,7 @@ export function noteMachine({ steps = 16, bpm = 100, swing = 0, notesAt, onStep 
       const at = nextTime
       const i = step
       for (const n of notesAt(i) ?? []) {
-        INSTRUMENTS[n.id]?.play(ctx, dest, at, n)
+        playStyled(ctx, dest, at, n)
       }
       drawn.push({ i, at })
       nextTime += stepSeconds(i)

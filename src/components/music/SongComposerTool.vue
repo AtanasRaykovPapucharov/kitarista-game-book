@@ -190,6 +190,8 @@ function playBandAt(i) {
     for (const [midi, at, accent] of part.notes) {
       if (at !== step) continue
       playInstrument(part.instrument ?? (family === 'bass' ? 'bassElectric' : 'violin'), midi, {
+        // the part remembers how it was played, not only what played it
+        style: part.style,
         gain: (part.level ?? 0.75) * (accent ? 1 : 0.68),
         hold: Math.max(0.15, seconds * 2 * (part.hold ?? 1)),
       })

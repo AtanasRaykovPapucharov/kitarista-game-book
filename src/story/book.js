@@ -64,6 +64,7 @@ export const SECTIONS = {
   prologue: { next: 'eve' },
 
   eve: {
+    memory: 'eve',
     choices: [
       // the Listener remembers a reader who has been here before
       { id: 'remember', to: 'remembered', requires: { flag: 'second_reading' } },
@@ -102,6 +103,7 @@ export const SECTIONS = {
   },
 
   firstStrum: {
+    memory: 'firstStrum',
     choices: [
       { id: 'obey', to: 'voiceTip' },
       { id: 'ear', to: 'byEar' },
@@ -386,11 +388,15 @@ export const SECTIONS = {
     next: 'village',
   },
   observatory: {
+    memory: 'observatory',
     effects: [flag('saw_spectrum'), flag('professor_hint'), add('luck', 1)],
     next: 'village',
   },
   well: {
+    memory: 'well',
     choices: [
+      // the reader has been here: they know what the water is, and what it costs
+      { id: 'fill', to: 'fillBottle', requires: { flag: 'second_reading', notFlag: 'took_water' } },
       { id: 'carvings', to: 'carvings', requires: { notFlag: 'read_carvings' } },
       { id: 'fruit', to: 'fruit', requires: { notFlag: 'ate_fruit' } },
       { id: 'look', to: 'lookIn' },
@@ -398,6 +404,10 @@ export const SECTIONS = {
     ],
   },
   carvings: { mission: 'pentatonic', effects: [flag('read_carvings')], next: 'well' },
+  fillBottle: {
+    effects: [count('own'), flag('took_water'), add('inspiration', 2), give('starwater')],
+    next: 'well',
+  },
   fruit: { effects: [flag('ate_fruit'), add('inspiration', -2)], next: 'well' },
   lookIn: {
     effects: [when({ notFlag: 'face_colour' }, count('faces')), flag('face_colour')],
@@ -416,7 +426,8 @@ export const SECTIONS = {
   },
   byStove: {
     mission: 'compas12',
-    effects: [count('people'), add('inspiration', 2)],
+    // a night of playing with the keepers: a verse written by the stove
+    effects: [count('people'), count('song'), add('inspiration', 2), add('darkness', -1)],
     next: 'dawnWell',
   },
   listenerFear: {
@@ -477,6 +488,7 @@ export const SECTIONS = {
       give('starglass'),
       add('inspiration', 3),
       add('luck', 1),
+      add('darkness', -2),
     ],
     next: 'returnHome',
   },
@@ -619,6 +631,18 @@ export const SECTIONS = {
   grandpa: {
     mission: 'chord_am',
     effects: [count('people'), add('luck', 1), flag('ancestors')],
+    choices: [
+      // knowing what the old pick is for is reason enough to ask for it
+      {
+        id: 'feather',
+        to: 'askFeather',
+        requires: { flag: 'second_reading', notItem: 'feather' },
+      },
+      { id: 'on', to: 'dayEnd' },
+    ],
+  },
+  askFeather: {
+    effects: [count('people'), give('feather'), flag('asked_feather')],
     next: 'dayEnd',
   },
   whisper: {
@@ -684,6 +708,7 @@ export const SECTIONS = {
       unflag('belyan_enemy'),
       flag('belyan_friend'),
       add('inspiration', 2),
+      add('darkness', -1),
     ],
     next: 'openMic',
   },
@@ -743,12 +768,26 @@ export const SECTIONS = {
   },
   lostKristian: { effects: [add('inspiration', -2)], next: 'zannNote' },
   duet: {
-    effects: [count('people'), add('luck', 2), add('inspiration', 2), flag('played_duet')],
+    effects: [
+      count('people'),
+      count('song'),
+      add('luck', 2),
+      add('inspiration', 2),
+      add('darkness', -1),
+      flag('played_duet'),
+    ],
     next: 'zannNote',
   },
   ownSong: {
     showSong: true,
-    effects: [count('own'), add('luck', 2), add('inspiration', 2), flag('played_own')],
+    effects: [
+      count('own'),
+      count('song'),
+      add('luck', 2),
+      add('inspiration', 2),
+      add('darkness', -1),
+      flag('played_own'),
+    ],
     next: 'zannNote',
   },
   voicePlays: {
@@ -916,6 +955,7 @@ export const SECTIONS = {
       flag('viktoria_comes'),
       give('seashell'),
       add('inspiration', 2),
+      add('darkness', -1),
     ],
     next: 'seaReturn',
   },
@@ -985,6 +1025,7 @@ export const SECTIONS = {
     next: 'mineEntrance',
   },
   tunnels: {
+    memory: 'tunnels',
     choices: [
       { id: 'countBeats', to: 'countBeats', requires: { flag: 'know_rhythm' } },
       { id: 'mom', to: 'falseMom' },
@@ -1037,7 +1078,13 @@ export const SECTIONS = {
     },
   },
   foundMite: {
-    effects: [flag('mite_saved'), add('luck', 1), add('inspiration', 2)],
+    effects: [
+      count('people'),
+      flag('mite_saved'),
+      add('luck', 1),
+      add('inspiration', 2),
+      add('darkness', -2),
+    ],
     next: 'mineExit',
   },
   lostInDark: { effects: [add('inspiration', -3)], next: 'mineExit' },
@@ -1053,7 +1100,14 @@ export const SECTIONS = {
   },
   melodyFound: {
     mission: 'writeDown',
-    effects: [count('own'), flag('own_melody'), add('inspiration', 2)],
+    // the melody of your own song, written down: a verse, and the Dark loses ground
+    effects: [
+      count('own'),
+      count('song'),
+      flag('own_melody'),
+      add('inspiration', 2),
+      add('darkness', -1),
+    ],
     next: 'concertEve',
   },
   melodyBorrowed: { effects: [count('listener'), add('darkness', 1)], next: 'concertEve' },
@@ -1076,6 +1130,7 @@ export const SECTIONS = {
   },
 
   finalDream: {
+    memory: 'finalDream',
     choices: [
       {
         id: 'ask',

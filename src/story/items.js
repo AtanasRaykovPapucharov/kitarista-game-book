@@ -29,6 +29,10 @@ export const ITEMS = {
     use: { effects: [{ stat: 'inspiration', add: 4 }], consume: true },
   },
   // a sea snail shell from the misty shore: hold it to your ear and the sea gives back a little warmth
+  starwater: {
+    icon: 'water_drop',
+    use: { effects: [{ stat: 'inspiration', add: 4 }], consume: true },
+  },
   seashell: {
     icon: 'waves',
     use: { effects: [{ stat: 'inspiration', add: 3 }], consume: true },

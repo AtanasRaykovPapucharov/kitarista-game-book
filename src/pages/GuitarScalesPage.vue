@@ -66,12 +66,12 @@ const tabColor = () => {
       v-else
       :horizontal="horizMode"
       v-model="splitterModel"
-      :limits="[40, 60]"
+      :limits="[30, 60]"
       :style="{ height: `${$q.screen.height - 60}px` }"
     >
       <template #before>
         <div v-if="leftNeck" class="git-neck">
-          <div class="q-px-sm q-pt-md griff-desktop">
+          <div class="q-px-sm q-pt-sm">
             <guitar-griff :scale="currScale" :label="currScaleLabel" :clear="clearGriff" />
           </div>
         </div>
@@ -122,7 +122,7 @@ const tabColor = () => {
             /> -->
         </div>
         <div v-if="!leftNeck" class="git-neck">
-          <div class="q-px-sm griff-desktop">
+          <div class="q-px-sm q-pt-sm">
             <guitar-griff :scale="currScale" :label="currScaleLabel" :clear="clearGriff" />
           </div>
         </div>
@@ -165,9 +165,3 @@ const tabColor = () => {
     </q-splitter>
   </div>
 </template>
-
-<style scoped>
-.griff-desktop {
-  margin-top: 16px;
-}
-</style>

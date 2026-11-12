@@ -85,6 +85,14 @@ const shownNumber = computed(() => sectionNumber(key.value))
 /* The ladder of the Dark, as the reader sees it: a way that is no longer
    there, and from six on a line in each scene that is not the reader's. */
 const step = computed(() => (revisiting.value ? 0 : darkStep(save.value ?? {})))
+/* A reader who has finished the book once carries something back: in a few
+   scenes they remember what happened here – and the memory is a warning. */
+const memory = computed(() =>
+  !revisiting.value && save.value?.flags?.second_reading && section.value.memory
+    ? t(`memories.${section.value.memory}`)
+    : null,
+)
+
 const VOICE_LINES = 8
 const voiceLine = computed(() => {
   if (step.value < 2 || !key.value) return null
@@ -174,6 +182,7 @@ onBeforeUnmount(() => {
           :name="illustration"
         />
 
+        <p v-if="memory" class="gb-memory"><q-icon name="history" size="16px" /> {{ memory }}</p>
         <p v-if="voiceLine" class="gb-voice-line">
           <q-icon name="hearing" size="16px" /> {{ voiceLine }}
         </p>

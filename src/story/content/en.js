@@ -89,6 +89,10 @@ export default {
       name: 'Star-glass',
       desc: 'A piece of the fallen star. It rings when the dark is near. +1 to attack in a duel.',
     },
+    starwater: {
+      name: 'Water from the well',
+      desc: 'A bottle of water that glows. Drink it to get 4 Inspiration back. Once only.',
+    },
     seashell: {
       name: 'Shell from Maglitsa',
       desc: 'Hold it to your ear to regain 3 Inspiration. Once.',

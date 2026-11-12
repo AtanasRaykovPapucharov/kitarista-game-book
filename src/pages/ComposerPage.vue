@@ -7,7 +7,7 @@ const { t } = useI18n()
 
 <template>
   <q-page class="gb gb-composer">
-    <div class="gb-narrow">
+    <div class="gb-wide">
       <h1 class="gb-page-title">{{ t('composer.title') }}</h1>
       <p class="gb-lead">{{ t('composer.lead') }}</p>
       <SongComposerTool />

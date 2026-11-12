@@ -199,6 +199,22 @@ function report(list, extra = '') {
 // broken links or missing text first – playing a broken book makes no sense
 if (problems.length) report(problems)
 
+/* A random reader is not a real one: nobody says yes to the Dark half the
+   time. Choices that lead straight to a bad ending are taken rarely, so the
+   figures below describe a book that is actually being read. */
+const ENDS_BADLY = (to) => {
+  const sec = SECTIONS[to]
+  if (!sec) return false
+  const end = sec.ending ?? (sec.next && SECTIONS[sec.next]?.ending)
+  return end === 'puppet' || end === 'silence'
+}
+const pickChoice = (list) => {
+  const weights = list.map((c) => (ENDS_BADLY(c.to) ? 0.08 : 1))
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < list.length; i++) if ((r -= weights[i]) <= 0) return list[i]
+  return list[list.length - 1]
+}
+
 /* ---------- reachability: random playthroughs ---------- */
 const visited = new Set()
 const endings = {}
@@ -237,7 +253,7 @@ for (let g = 0; g < GAMES; g++) {
         )
         break
       }
-      s = E.choose(s, ch[Math.floor(Math.random() * ch.length)].id)
+      s = E.choose(s, pickChoice(ch).id)
     }
     if (s === before) {
       stuck++
@@ -255,7 +271,7 @@ for (const k of unreached) problems.push(`section "${k}" was never reached in ${
 const summary = Object.entries(endings)
   .map(([k, v]) => `${k} ${v}`)
   .join(', ')
-report(problems, `\nRandom games: ${GAMES}, endings: ${summary}`)
+report(problems, `\nRandom games: ${GAMES}, endings: ${summary}${stuck ? `, stuck: ${stuck}` : ''}`)
 console.log(
   '\n✓ The story is complete: every section reachable, no dead ends, all text in both languages.',
 )

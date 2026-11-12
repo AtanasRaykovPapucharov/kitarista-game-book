@@ -1587,3 +1587,17 @@ a.q-btn:focus-visible,
   font-size: 0.92rem;
   color: var(--gb-muted);
 }
+
+/* what a reader remembers from a previous time through the book */
+.gb-memory {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--gb-good);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--gb-good) 10%, transparent);
+  font-style: italic;
+  font-size: 0.95rem;
+}

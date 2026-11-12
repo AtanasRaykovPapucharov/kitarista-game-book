@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppDialog from 'src/components/AppDialog.vue'
-import { FAMILIES, RANGES, deletePart, savePart, savedParts } from 'src/game/instruments'
+import { FAMILIES, RANGES, STYLES_OF, deletePart, savePart, savedParts } from 'src/game/instruments'
 import { noteMachine, playInstrument, soundOn, toggleSound } from 'src/game/sound'
 import { NOTE_NAMES, SCALES } from './toneAnalysis'
 
@@ -38,6 +38,10 @@ const scales = SCALES.filter((s) => USEFUL.includes(s.key)).sort(
 
 const ids = computed(() => FAMILIES[props.family] ?? [])
 const instrument = ref(ids.value[0])
+/* How the note is played, kept apart from what plays it: a violin bowed and
+   a violin plucked are one instrument and two sounds. */
+const styles = computed(() => STYLES_OF(props.family))
+const style = ref(styles.value[0])
 const root = ref(props.family === 'bass' ? 9 : 0) // A for bass, C for the rest
 const scaleKey = ref('minorPentatonic')
 const octaves = ref(2)
@@ -110,6 +114,7 @@ function notesAt(i) {
     if (!cell) return
     out.push({
       id: instrument.value,
+      style: style.value,
       midi,
       gain: level.value * (cell.accent ? 1 : 0.68),
       hold: Math.max(0.12, seconds * 4 * hold.value),
@@ -148,7 +153,7 @@ function restartIfPlaying() {
 
 watch(bpm, (v) => machine?.setBpm(v))
 watch([swing, steps], restartIfPlaying)
-watch(instrument, () => save())
+watch([instrument, style], () => save())
 onBeforeUnmount(stop)
 
 /* ---------- writing notes ---------- */
@@ -156,6 +161,7 @@ onBeforeUnmount(stop)
 const tap = (row) => {
   if (!soundOn.value) toggleSound()
   playInstrument(instrument.value, pitches.value[row], {
+    style: style.value,
     gain: level.value,
     hold: Math.max(0.25, (60 / bpm.value / 4) * 4 * hold.value),
   })
@@ -217,6 +223,7 @@ function armRecording() {
 function currentPart() {
   return {
     instrument: instrument.value,
+    style: style.value,
     root: root.value,
     scale: scaleKey.value,
     octaves: octaves.value,
@@ -244,6 +251,7 @@ function openPart(name) {
   const part = parts.value.find((p) => p.name === name)?.part
   if (!part) return
   if (ids.value.includes(part.instrument)) instrument.value = part.instrument
+  if (styles.value.includes(part.style)) style.value = part.style
   root.value = Number.isInteger(part.root) ? part.root : root.value
   if (scales.some((x) => x.key === part.scale)) scaleKey.value = part.scale
   octaves.value = Math.min(3, Math.max(1, Number(part.octaves) || 2))
@@ -316,6 +324,7 @@ function save() {
       SAVE_KEY.value,
       JSON.stringify({
         instrument: instrument.value,
+        style: style.value,
         root: root.value,
         scale: scaleKey.value,
         octaves: octaves.value,
@@ -338,6 +347,7 @@ function load() {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY.value) || 'null')
     if (!raw) return
     if (ids.value.includes(raw.instrument)) instrument.value = raw.instrument
+    if (styles.value.includes(raw.style)) style.value = raw.style
     root.value = Number.isInteger(raw.root) ? raw.root : root.value
     if (scales.some((s) => s.key === raw.scale)) scaleKey.value = raw.scale
     octaves.value = Math.min(3, Math.max(1, Number(raw.octaves) || 2))
@@ -407,6 +417,13 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
         <span>{{ t('notebox.instrument') }}</span>
         <select v-model="instrument" class="gb-select">
           <option v-for="id in ids" :key="id" :value="id">{{ t(`notebox.kit.${id}`) }}</option>
+        </select>
+      </label>
+
+      <label class="gb-control">
+        <span>{{ t('notebox.style') }}</span>
+        <select v-model="style" class="gb-select">
+          <option v-for="k in styles" :key="k" :value="k">{{ t(`notebox.styles.${k}`) }}</option>
         </select>
       </label>
 
