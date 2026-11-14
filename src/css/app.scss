@@ -100,8 +100,41 @@ body {
   color: var(--gb-accent);
 }
 
+/* the heading and the way into the book share one line */
+.q-drawer .drawer-group--play {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* it is a link in the group's heading, not one of the rows below it */
+.q-drawer .drawer-play,
+.q-drawer .drawer-play.q-router-link--active {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin: 0;
+  padding: 4px 10px;
+  min-height: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.q-drawer .drawer-play:hover,
+.q-drawer .drawer-play:focus-visible {
+  background: color-mix(in srgb, var(--gb-accent) 12%, transparent);
+}
+
+.q-drawer .drawer-play.q-router-link--active::before {
+  content: none;
+}
+
 .q-drawer .q-item--active {
-  background-color: var(--app-surface-soft);
+  background-color: transparent;
   color: var(--gb-accent);
   font-weight: 700;
 }
@@ -384,16 +417,20 @@ a.q-btn:focus-visible,
   --gb-radius: 14px;
 }
 
-/* a band of controls that belong together */
+/* a band of controls that belong together: a pane of lit glass on the night */
 .gb-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--gb-gap-sm) var(--gb-gap);
-  padding: var(--gb-gap-sm) var(--gb-gap);
-  border: 1px solid var(--gb-rule);
+  padding: var(--gb-gap) var(--gb-gap);
+  border: 1px solid color-mix(in srgb, var(--gb-rule) 80%, transparent);
   border-radius: var(--gb-radius);
-  background: color-mix(in srgb, var(--gb-surface) 55%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gb-surface) 92%, transparent),
+    color-mix(in srgb, var(--gb-surface) 70%, transparent)
+  );
 }
 
 .gb-panel--quiet {
@@ -614,7 +651,8 @@ a.q-btn:focus-visible,
   }
 
   .gb-play .gb-reading {
-    padding: clamp(20px, 5vw, 56px) 0 96px;
+    /* the chapter number starts level with the menu's own close button */
+    padding: clamp(8px, 2vw, 16px) 0 96px;
   }
 
   /* No scrollbar of its own: the panel runs the full height of the page
@@ -635,10 +673,13 @@ a.q-btn:focus-visible,
 /* The one loud thing: the section number, as in a printed game-book. */
 .gb-section-num {
   margin: 0;
+  padding: 0.06em 0 0.04em;
   font-family: var(--gb-serif);
   font-size: clamp(4.5rem, 16vw, 7.5rem);
   font-weight: 800;
-  line-height: 0.82;
+  /* the glyphs are taller than their em box, so the line must give them room */
+  line-height: 1.25;
+  overflow: visible;
   color: var(--gb-accent);
   font-variant-numeric: lining-nums;
 }
@@ -1600,4 +1641,387 @@ a.q-btn:focus-visible,
   background: color-mix(in srgb, var(--gb-good) 10%, transparent);
   font-style: italic;
   font-size: 0.95rem;
+}
+
+/* =====================================================
+   The night, carried inside.
+
+   The cover looks like the book; every page after it looked like a form.
+   These few things carry the cover's world in: a sky behind the top of each
+   page, surfaces that sit on it with a lit top edge, one warm accent for the
+   story and one cold one for the practice room, and motion that is there but
+   never in the way.
+===================================================== */
+
+body.body--dark {
+  --gb-warm: #f0b866; /* the guitar, the lamp, the story */
+  --gb-glow: 125 211 232;
+  --gb-sky-1: #171a3a;
+  --gb-sky-2: #241f4d;
+  --gb-lift: 0 10px 30px rgb(5 6 20 / 45%);
+  --gb-edge: rgb(255 255 255 / 7%);
+}
+
+body.body--light {
+  --gb-warm: #a86a12;
+  --gb-glow: 10 108 128;
+  --gb-sky-1: #e9eaf6;
+  --gb-sky-2: #e3e1f4;
+  --gb-lift: 0 8px 22px rgb(31 35 71 / 12%);
+  --gb-edge: rgb(255 255 255 / 70%);
+}
+
+/* the sky: a slow gradient and a scatter of stars behind the top of a page */
+.q-page-container {
+  position: relative;
+}
+
+.q-page-container::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 560px;
+  pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgb(var(--gb-glow) / 55%), transparent 60%),
+    radial-gradient(1px 1px at 28% 46%, rgb(var(--gb-glow) / 35%), transparent 60%),
+    radial-gradient(1.5px 1.5px at 51% 12%, rgb(var(--gb-glow) / 45%), transparent 60%),
+    radial-gradient(1px 1px at 68% 34%, rgb(var(--gb-glow) / 40%), transparent 60%),
+    radial-gradient(1.5px 1.5px at 83% 20%, rgb(var(--gb-glow) / 50%), transparent 60%),
+    radial-gradient(1px 1px at 93% 52%, rgb(var(--gb-glow) / 30%), transparent 60%),
+    radial-gradient(
+      70% 90% at 18% -10%,
+      color-mix(in srgb, var(--gb-nebula) 38%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at 88% -20%,
+      color-mix(in srgb, var(--gb-accent) 22%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--gb-sky-2), transparent 88%);
+  opacity: 1;
+}
+
+/* a page settles rather than fades in: short, and never from nothing, so a
+   click feels answered at once */
+.gb,
+.q-page {
+  animation: gb-rise 0.16s ease-out both;
+}
+
+@keyframes gb-rise {
+  from {
+    opacity: 0.55;
+    transform: translateY(4px);
+  }
+}
+
+/* titles with the book's own voice */
+.gb-page-title {
+  position: relative;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 15%);
+}
+
+.gb-page-title::after {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gb-accent), transparent);
+}
+
+.gb-lead {
+  max-width: 46rem;
+}
+
+/* panels that sit on the sky, with a lit top edge */
+.gb-panel,
+.gb-card,
+.sheet,
+.mission-banner {
+  position: relative;
+  box-shadow: var(--gb-lift);
+}
+
+.gb-panel::before,
+.gb-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--gb-edge), transparent);
+  pointer-events: none;
+}
+
+/* the one button that matters looks like it */
+.gb-btn--primary {
+  border-color: transparent;
+  background: linear-gradient(
+    135deg,
+    var(--gb-accent),
+    color-mix(in srgb, var(--gb-accent) 55%, var(--gb-nebula))
+  );
+  color: var(--gb-paper);
+  box-shadow: 0 6px 18px rgb(var(--gb-glow) / 28%);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.gb-btn--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgb(var(--gb-glow) / 38%);
+}
+
+.gb-btn:not(.gb-btn--primary) {
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.gb-btn:not(.gb-btn--primary):hover:not(:disabled) {
+  border-color: var(--gb-accent);
+  color: var(--gb-accent);
+  background: color-mix(in srgb, var(--gb-accent) 8%, transparent);
+}
+
+/* the drawer: the room you are in should be obvious */
+/* The room you are in: a tinted pill with an accent bar. The label keeps the
+   page's own ink, because accent on accent-tint is too faint to read. */
+/* The menu reads as a list, not as a row of buttons: no frame, no fill –
+   the room you are in is marked by a bar, the accent and a heavier word. */
+.q-drawer .q-item.q-router-link--active {
+  position: relative;
+  background: transparent;
+  color: var(--gb-accent);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+/* the bar marks a row of the list; the link in a heading is not one */
+.q-drawer .q-item.q-router-link--active:not(.drawer-play)::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 3px;
+  height: 1.1em;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--gb-accent);
+}
+
+.q-drawer .q-item.q-router-link--active .q-icon {
+  color: var(--gb-accent);
+}
+
+.q-drawer .q-item {
+  margin: 1px 8px;
+  background: transparent;
+  transition: color 0.15s ease;
+}
+
+.q-drawer .q-item:hover {
+  background: transparent;
+  color: var(--gb-accent);
+}
+
+.drawer-group {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+/* the story's own warmth, where the book speaks */
+.gb-story,
+.gb-section-title {
+  --gb-accent-story: var(--gb-warm);
+}
+
+/* the number is a number, not a gradient: it must be whole and readable */
+/* The number keeps its own colour; the warm light only spills around it. */
+.gb-section-num {
+  overflow: visible;
+  color: var(--gb-accent);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--gb-warm) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb,
+  .q-page,
+  .gb-btn--primary {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* the title, lit from behind */
+.gb-page-title::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -1.4em;
+  left: -2.5rem;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--gb-accent) 22%, transparent),
+    transparent 65%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+.gb-page-title {
+  font-size: clamp(2.3rem, 7vw, 3.4rem);
+}
+
+/* the header carries the same night */
+/* The header's text is white in both themes, so its background stays dark in
+   both: the app's own header colours, with a little nebula across them. */
+.q-header.app-header {
+  background-color: var(--app-header-start) !important;
+  background-image: linear-gradient(
+    135deg,
+    var(--app-header-start),
+    var(--app-header-end) 65%,
+    color-mix(in srgb, var(--gb-nebula) 45%, var(--app-header-end))
+  ) !important;
+  box-shadow:
+    0 1px 0 var(--gb-edge),
+    0 6px 24px rgb(5 6 20 / 35%);
+}
+
+/* what is switched on should look lit, not merely filled */
+.dm__step.is-on,
+.nb-step.is-on,
+.composer__cell.is-on {
+  box-shadow: 0 0 10px rgb(var(--gb-glow) / 45%);
+}
+
+.dm__step.is-accent,
+.nb-step.is-accent,
+.composer__cell.is-accent {
+  box-shadow: 0 0 14px rgb(var(--gb-glow) / 70%);
+}
+
+/* the step being heard right now */
+.dm__step.is-now,
+.nb-step.is-now,
+.composer__col.is-now {
+  outline: 2px solid var(--gb-warm);
+  outline-offset: -2px;
+}
+
+/* cards lift a little under the hand */
+.gb-panel,
+.gb-card {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.gb-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgb(5 6 20 / 50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-panel,
+  .gb-card {
+    transition: none;
+  }
+}
+
+/* room for the sky above the title */
+.gb-wide,
+.gb-narrow {
+  padding-top: 18px;
+}
+
+/* the lead reads as a voice, not as small print */
+.gb-lead {
+  font-size: 1.15rem;
+  color: color-mix(in srgb, var(--gb-ink) 72%, var(--gb-muted));
+}
+
+/* the practice room's own hints stay quiet underneath it */
+.dm__hint,
+.nb-hint,
+.composer__hint {
+  color: var(--gb-muted);
+}
+
+/* ---------- a few effects, kept quiet ---------- */
+
+/* the step that is sounding breathes */
+.dm__step.is-now,
+.nb-step.is-now,
+.composer__col.is-now {
+  animation: gb-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes gb-pulse {
+  50% {
+    box-shadow: 0 0 14px rgb(var(--gb-glow) / 55%);
+  }
+}
+
+/* the chapter number, lit like a lamp over the page */
+.gb-section-num {
+  animation: gb-lamp 6s ease-in-out infinite;
+}
+
+@keyframes gb-lamp {
+  50% {
+    text-shadow: 0 0 38px color-mix(in srgb, var(--gb-warm) 75%, transparent);
+  }
+}
+
+/* a mission, an ending or a card arriving: it should be noticed once */
+.mission-banner,
+.ending,
+.mission-result {
+  animation: gb-slide 0.3s ease-out both;
+}
+
+@keyframes gb-slide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* the illustration settles into the page */
+.gb-illustration img,
+.gb-story img {
+  transition: transform 0.4s ease;
+}
+
+.gb-illustration:hover img {
+  transform: scale(1.015);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm__step.is-now,
+  .nb-step.is-now,
+  .composer__col.is-now,
+  .gb-section-num,
+  .mission-banner,
+  .ending,
+  .mission-result,
+  .gb-illustration img,
+  .gb-story img {
+    animation: none;
+    transition: none;
+  }
 }

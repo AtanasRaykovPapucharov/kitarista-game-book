@@ -60,18 +60,30 @@ const done = computed(() =>
     : [],
 )
 const markSeen = () => rememberSeen(done.value)
+const forThisTool = (id) =>
+  MISSIONS[id]?.tool === route.path ||
+  (route.path === '/coach' && EXERCISES[id] && route.query.ex === id)
+
 const active = computed(() =>
   playing.value
     ? Object.entries(game.save.missions ?? {})
-        .filter(
-          ([id, state]) =>
-            state === 'active' &&
-            (MISSIONS[id]?.tool === route.path ||
-              (route.path === '/coach' && EXERCISES[id] && route.query.ex === id)),
-        )
+        .filter(([id, state]) => state === 'active' && forThisTool(id))
         .map(([id]) => id)
     : [],
 )
+
+/* A finished mission can be opened again from the book, to read what it asked
+   for. It is shown only when the link names it, and says plainly that it is
+   already done. */
+const revisited = computed(() => {
+  const id = route.query.m
+  return typeof id === 'string' &&
+    game.save?.missions?.[id] === 'done' &&
+    forThisTool(id) &&
+    !active.value.includes(id)
+    ? id
+    : null
+})
 // Several missions can wait on the same tool. Showing them all would fill the
 // screen, so one is shown at a time with a switcher.
 const at = ref(0)
@@ -85,7 +97,9 @@ watch(
   },
   { immediate: true },
 )
-const shown = computed(() => active.value[Math.min(at.value, active.value.length - 1)])
+const shown = computed(
+  () => revisited.value ?? active.value[Math.min(at.value, active.value.length - 1)],
+)
 const step = (d) => {
   at.value = (at.value + d + active.value.length) % active.value.length
 }
@@ -94,9 +108,9 @@ const statOf = (id) => MISSIONS[id].reward[0].stat
 </script>
 
 <template>
-  <div v-if="!isHidden && (done.length || shown)" class="mission-banner-wrap">
+  <div v-if="done.length || shown" class="mission-banner-wrap">
     <section
-      v-for="id in done"
+      v-for="id in isHidden ? [] : done"
       :key="`done-${id}`"
       class="mission-banner is-done"
       role="status"
@@ -115,24 +129,23 @@ const statOf = (id) => MISSIONS[id].reward[0].stat
           t('missions.unlocked', { topic: t(`missions.topics.${MISSIONS[id].topic}`) })
         }}</span>
       </div>
-      <router-link to="/play" class="gb-btn gb-btn--primary mission-banner__back" @click="markSeen">
-        <q-icon name="auto_stories" size="18px" class="q-mr-xs" />{{ t('missions.back') }}
-      </router-link>
       <button type="button" class="mission-banner__x" :aria-label="t('common.close')" @click="hide">
         <q-icon name="close" size="20px" />
       </button>
     </section>
 
-    <section v-if="shown" class="mission-banner">
+    <section v-if="shown && !isHidden" class="mission-banner">
       <q-icon :name="MISSIONS[shown].icon" size="26px" class="mission-banner__icon" />
       <div class="mission-banner__text">
         <strong>{{ t('missions.fromBook', { title: t(`missions.list.${shown}.title`) }) }}</strong>
         <span>{{
           route.path === '/coach' ? t('missions.coachTask') : t(`missions.list.${shown}.task`)
         }}</span>
-        <span class="mission-banner__hint">{{ t('missions.inProgress') }}</span>
+        <span class="mission-banner__hint">
+          {{ revisited ? t('missions.alreadyDone') : t('missions.inProgress') }}
+        </span>
       </div>
-      <div v-if="active.length > 1" class="mission-banner__nav">
+      <div v-if="active.length > 1 && !revisited" class="mission-banner__nav">
         <button type="button" :aria-label="t('missions.prev')" @click="step(-1)">
           <q-icon name="chevron_left" size="20px" />
         </button>
@@ -141,13 +154,21 @@ const statOf = (id) => MISSIONS[id].reward[0].stat
           <q-icon name="chevron_right" size="20px" />
         </button>
       </div>
-      <router-link to="/play" class="gb-btn mission-banner__back">
-        <q-icon name="auto_stories" size="18px" class="q-mr-xs" />{{ t('missions.back') }}
-      </router-link>
       <button type="button" class="mission-banner__x" :aria-label="t('common.close')" @click="hide">
         <q-icon name="close" size="20px" />
       </button>
     </section>
+
+    <!-- the way back is not part of the note: closing the note must never
+         take it away, and it stays where the hand expects it -->
+    <div class="mission-banner__bar">
+      <router-link to="/play" class="gb-btn gb-btn--primary" @click="markSeen">
+        <q-icon name="auto_stories" size="18px" class="q-mr-xs" />{{ t('missions.back') }}
+      </router-link>
+      <button v-if="isHidden" type="button" class="gb-btn gb-btn--small" @click="hidden = ''">
+        <q-icon name="visibility" size="16px" class="q-mr-xs" />{{ t('missions.showAgain') }}
+      </button>
+    </div>
   </div>
 </template>
 
@@ -200,6 +221,12 @@ const statOf = (id) => MISSIONS[id].reward[0].stat
 .mission-banner__hint {
   font-size: 0.85rem;
   opacity: 0.75;
+}
+
+.mission-banner__bar {
+  display: flex;
+  align-self: flex-end;
+  gap: 8px;
 }
 
 .mission-banner__back {

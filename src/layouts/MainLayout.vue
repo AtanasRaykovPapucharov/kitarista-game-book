@@ -99,6 +99,12 @@ function closeLeftDrawer() {
 }
 </script>
 
+/* A click should not wait for a download. Pointing at a menu item is enough warning: the page's
+code is fetched then, so by the time the finger lands there is nothing left to wait for. Each page
+is warmed once. */ const warmed = new Set() const warm = (to) => { if (warmed.has(to)) return
+warmed.add(to) for (const r of router.resolve(to).matched) { const c = r.components?.default if
+(typeof c === 'function') c() } }
+
 <template>
   <q-layout view="lHh Lpr lFf">
     <q-header class="app-header text-white">
@@ -239,30 +245,25 @@ function closeLeftDrawer() {
         </header>
 
         <q-list padding class="drawer-list">
-          <q-item-label header class="drawer-group">
-            {{ t('nav.gameBook') }}
-            <q-item
-              v-ripple
-              clickable
-              :to="playItem.to"
-              class="drawer-play"
-              :style="{
-                fontSize: '14px',
-                position: 'absolute',
-                top: !$q.screen.lt.sm ? '-2px' : '50px',
-                right: '0px',
-              }"
-            >
-              <q-item-section avatar>
-                <q-icon :name="playItem.icon" size="xs" />
-              </q-item-section>
-              <q-item-section>
-                {{ t(playItem.label) }}
-              </q-item-section>
+          <!-- the group's heading, with the way into the book on its own line
+               beside it: placed by the row, not by absolute coordinates -->
+          <q-item-label header class="drawer-group drawer-group--play">
+            <span>{{ t('nav.gameBook') }}</span>
+            <q-item v-ripple clickable :to="playItem.to" class="drawer-play">
+              <q-icon :name="playItem.icon" size="xs" class="q-mr-xs" />
+              {{ t(playItem.label) }}
             </q-item>
           </q-item-label>
 
-          <q-item v-for="item in bookItems" :key="item.to" clickable :to="item.to" exact>
+          <q-item
+            v-for="item in bookItems"
+            :key="item.to"
+            clickable
+            :to="item.to"
+            exact
+            @pointerenter="warm(item.to)"
+            @focusin="warm(item.to)"
+          >
             <q-item-section avatar>
               <q-icon :name="item.icon" />
             </q-item-section>
@@ -270,7 +271,15 @@ function closeLeftDrawer() {
           </q-item>
 
           <q-item-label header class="drawer-group">{{ t('nav.practiceRoom') }}</q-item-label>
-          <q-item v-for="item in navItems" :key="item.to" clickable :to="item.to" exact>
+          <q-item
+            v-for="item in navItems"
+            :key="item.to"
+            clickable
+            :to="item.to"
+            exact
+            @pointerenter="warm(item.to)"
+            @focusin="warm(item.to)"
+          >
             <q-item-section avatar>
               <q-icon :name="item.icon" />
             </q-item-section>
@@ -280,7 +289,15 @@ function closeLeftDrawer() {
 
         <!-- pinned to the bottom of the menu -->
         <q-list padding class="drawer-footer">
-          <q-item v-for="item in footerItems" :key="item.to" clickable :to="item.to" exact>
+          <q-item
+            v-for="item in footerItems"
+            :key="item.to"
+            clickable
+            :to="item.to"
+            exact
+            @pointerenter="warm(item.to)"
+            @focusin="warm(item.to)"
+          >
             <q-item-section avatar>
               <q-icon :name="item.icon" />
             </q-item-section>

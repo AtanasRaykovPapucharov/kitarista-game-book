@@ -791,6 +791,11 @@ export default {
     },
   },
   missions: {
+    alreadyDone: 'This mission is already done – it is here only to remind you.',
+    revisit: 'Open the mission again',
+    hideResult: 'Hide the details',
+    showResult: 'Show the details',
+    showAgain: 'Show the mission',
     title: 'Missions',
     label: 'Practice room mission',
     doneLabel: 'Mission complete',

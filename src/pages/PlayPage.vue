@@ -208,7 +208,12 @@ onBeforeUnmount(() => {
           <DuelPanel v-else-if="section.duel && !revisiting" />
           <LessonPanel v-else-if="section.lesson && !revisiting" :lesson="section.lesson" />
 
-          <MissionCard v-if="section.mission && !revisiting" :id="section.mission" />
+          <!-- this chapter's own mission; only hidden when the notice above is
+               about the very same mission -->
+          <MissionCard
+            v-if="section.mission && !revisiting && !game.missionNews.includes(section.mission)"
+            :id="section.mission"
+          />
 
           <SongComposer v-if="game.songPending && !revisiting" />
           <SongCard
