@@ -24,10 +24,16 @@ export const CAST = {
   },
 }
 
-export function castFor(locale, address) {
+/**
+ * The names the story uses. `heroName` lets the reader put their own name in
+ * the hero's place; everything else about the cast stays as it was.
+ */
+export function castFor(locale, address, heroName) {
   const lang = String(locale ?? '').startsWith('bg') ? 'bg' : 'en'
   const a = address === 'p' ? 'n' : address
-  return CAST[lang][a] ?? CAST[lang].m
+  const base = CAST[lang][a] ?? CAST[lang].m
+  const own = String(heroName ?? '').trim()
+  return own ? { ...base, hero: own } : base
 }
 
 export const FRIEND_FORM = /‹([^‹›|]*)\|([^‹›|]*)›/g

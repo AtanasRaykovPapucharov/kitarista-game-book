@@ -116,6 +116,7 @@ export default {
       passwordShort: 'Паролата трябва да е поне 6 символа.',
       passwordMismatch: 'Паролите не съвпадат.',
       usernameTaken: 'Това потребителско име е заето. Избери друго или влез.',
+      usernameLength: 'Името трябва да е между 2 и 20 знака.',
       wrongCredentials: 'Грешно потребителско име или парола.',
     },
   },
@@ -215,6 +216,11 @@ export default {
     lost: 'Загуба',
   },
   profile: {
+    names: 'Имена',
+    namesSaved: 'Имената са запазени.',
+    heroName: 'Име в играта',
+    usernameHelp: 'С това име влизаш. Трябва да е свободно и между 2 и 20 знака.',
+    heroNameHelp: 'Така ще те нарича книгата. Остави празно, за да използва своето си име.',
     title: 'Профил',
     since: 'В книгата от {date}',
     adventures: 'Започнати приключения',
@@ -906,6 +912,7 @@ export default {
     tuning: 'Струната по-висока ли е, или по-ниска от еталона?',
   },
   coach: {
+    together: 'Всички заедно',
     openNamed: 'празна струна {string} ({open})',
     atNamed: 'струна {string} ({open}), прагче {fret}',
     jumpTo: 'Към нота {n}: {note}',
@@ -1277,6 +1284,7 @@ export default {
   failed: 'Действието е неуспешно',
   success: 'Действието е успешно',
   common: {
+    save: 'Запази',
     cancel: 'Отказ',
     confirm: 'Потвърди',
     close: 'Затвори',

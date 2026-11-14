@@ -2025,3 +2025,28 @@ body.body--light {
     transition: none;
   }
 }
+
+/* The three at the bottom are about the book, not about playing it, so they
+   are set apart: a rule above them, quieter type, smaller icons. */
+.q-drawer .drawer-footer {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--gb-rule);
+  background: color-mix(in srgb, var(--gb-ink) 4%, transparent);
+}
+
+.q-drawer .drawer-footer .q-item {
+  min-height: 38px;
+  font-size: 0.9rem;
+  color: var(--gb-muted);
+}
+
+.q-drawer .drawer-footer .q-item .q-icon {
+  font-size: 18px;
+  opacity: 0.8;
+}
+
+.q-drawer .drawer-footer .q-item:hover,
+.q-drawer .drawer-footer .q-item.q-router-link--active {
+  color: var(--gb-accent);
+}

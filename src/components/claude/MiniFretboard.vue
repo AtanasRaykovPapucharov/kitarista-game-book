@@ -7,6 +7,8 @@ import { computed } from 'vue'
 
 const props = defineProps({
   positions: { type: Array, default: () => [] },
+  /** The rest of the shape, drawn faintly: where the hand is going. */
+  ghosts: { type: Array, default: () => [] },
   capo: { type: Number, default: 0 },
 })
 
@@ -15,7 +17,9 @@ const TOP = 10
 const GAP = 9 // between strings
 const FRET_W = 21
 
-const lastFret = computed(() => Math.max(12, ...props.positions.map((p) => p.fret)))
+const lastFret = computed(() =>
+  Math.max(12, ...props.positions.map((p) => p.fret), ...props.ghosts.map((p) => p.fret)),
+)
 const width = computed(() => LEFT + lastFret.value * FRET_W + 8)
 const height = TOP * 2 + GAP * 5 + 12
 
@@ -74,6 +78,16 @@ const label = computed(() =>
       class="string"
       :style="{ strokeWidth: 0.6 + s * 0.15 }"
     />
+    <!-- the rest of the shape, quietly: the whole chord at a glance -->
+    <g v-for="p in ghosts" :key="`g${p.string}-${p.fret}`" class="ghost">
+      <circle
+        :cx="noteX(p.fret)"
+        :cy="stringY(p.string)"
+        r="5.5"
+        :class="p.fret === 0 ? 'open' : 'dot'"
+      />
+    </g>
+
     <!-- notes -->
     <g v-for="p in positions" :key="`p${p.string}`">
       <circle
@@ -88,6 +102,21 @@ const label = computed(() =>
 </template>
 
 <style scoped>
+/* the shape that is not being asked for right now */
+.ghost {
+  opacity: 0.32;
+}
+
+.ghost .dot {
+  fill: var(--gb-muted, #8d93b5);
+}
+
+.ghost .open {
+  fill: none;
+  stroke: var(--gb-muted, #8d93b5);
+  stroke-width: 1.4;
+}
+
 .mini-fretboard {
   display: block;
   max-width: 100%;

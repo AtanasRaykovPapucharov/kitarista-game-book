@@ -14,7 +14,6 @@ import { applyGender } from 'src/story/forms'
      { ifFlag | ifNotFlag | ifItem, text } → shown when true
 ===================================================== */
 
-
 function interpolate(text, save) {
   return text.replace(/\{(\w+)\}/g, (m, key) => String(save?.counters?.[key] ?? m))
 }
@@ -44,7 +43,7 @@ export function useStory() {
   })
   const gender = computed(() => auth.grammar)
 
-  const cast = computed(() => castFor(settings.locale, auth.grammar))
+  const cast = computed(() => castFor(settings.locale, auth.grammar, auth.currentUser?.heroName))
   const fmt = (text, save) =>
     interpolate(applyCast(applyGender(text ?? '', gender.value), cast.value), save)
   const sectionText = (key) => content.value.sections[key] ?? {}

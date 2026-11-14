@@ -149,6 +149,11 @@ function go(d) {
   advancedAt = Date.now()
 }
 
+/** Every note at once, the way the chord is actually played. */
+function playTogether() {
+  steps.value.forEach((s, i) => setTimeout(() => playNote(s.midi), i * 28))
+}
+
 /** Play the whole exercise, so you know what you are aiming for. */
 let demoTimers = []
 const demoing = ref(false)
@@ -212,9 +217,17 @@ const heardText = computed(() => {
         </p>
         <p class="pa-where">{{ where(current) }}</p>
         <div class="pa-board">
-          <MiniFretboard :positions="[{ string: current.string, fret: current.fret }]" />
+          <MiniFretboard
+            :positions="[{ string: current.string, fret: current.fret }]"
+            :ghosts="
+              steps.filter((s, i) => i !== index).map((s) => ({ string: s.string, fret: s.fret }))
+            "
+          />
         </div>
         <div class="pa-row">
+          <button type="button" class="gb-btn gb-btn--small" @click="playTogether">
+            <q-icon name="piano" size="16px" class="q-mr-xs" />{{ t('coach.together') }}
+          </button>
           <button type="button" class="gb-btn gb-btn--small" @click="playNote(current.midi)">
             <q-icon name="volume_up" size="16px" class="q-mr-xs" />{{ t('coach.hearIt') }}
           </button>

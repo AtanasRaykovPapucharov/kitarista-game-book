@@ -116,6 +116,7 @@ export default {
       passwordShort: 'Passwords need at least 6 characters.',
       passwordMismatch: 'The passwords don’t match.',
       usernameTaken: 'That username is taken. Choose another one or log in.',
+      usernameLength: 'The name must be 2 to 20 characters.',
       wrongCredentials: 'Wrong username or password.',
     },
   },
@@ -214,6 +215,11 @@ export default {
     lost: 'Defeat',
   },
   profile: {
+    names: 'Names',
+    namesSaved: 'The names are saved.',
+    heroName: 'Name in the story',
+    usernameHelp: 'The name you sign in with. It must be free, and 2 to 20 characters.',
+    heroNameHelp: 'What the book will call you. Leave it empty to use the book’s own name.',
     title: 'Profile',
     since: 'Reading since {date}',
     adventures: 'Adventures started',
@@ -913,6 +919,7 @@ export default {
     tuning: 'Is the string higher or lower than the reference?',
   },
   coach: {
+    together: 'All together',
     openNamed: 'open string {string} ({open})',
     atNamed: 'string {string} ({open}), fret {fret}',
     jumpTo: 'Go to note {n}: {note}',
@@ -1284,6 +1291,7 @@ export default {
   failed: 'Action failed',
   success: 'Action was successful',
   common: {
+    save: 'Save',
     cancel: 'Cancel',
     confirm: 'Confirm',
     close: 'Close',

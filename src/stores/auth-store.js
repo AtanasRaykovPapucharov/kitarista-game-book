@@ -58,6 +58,8 @@ const publicUser = (u) =>
     id: u.id,
     username: u.username,
     displayName: u.displayName,
+    // the name the story calls the hero by, when the reader chose one
+    heroName: u.heroName ?? '',
     // profiles made before gender existed read as 'm'
     gender: GENDERS.includes(u.gender) ? u.gender : 'm',
     genderName: u.gender === 'x' ? (u.genderName ?? '') : '',
@@ -154,6 +156,33 @@ export const useAuthStore = defineStore('auth', {
         delete user.genderName
         delete user.address
       }
+      writeJson(KEYS.users, this.users)
+      return null
+    },
+
+    /** A new name to sign in with. It must still be free and well formed. */
+    setUsername(username) {
+      const user = this.users.find((u) => u.id === this.userId)
+      if (!user) return 'auth.errors.wrongCredentials'
+      const name = String(username ?? '').trim()
+      if (name.length < 2 || name.length > 20) return 'auth.errors.usernameLength'
+      const taken = this.users.find(
+        (u) => u.id !== user.id && u.username.toLowerCase() === name.toLowerCase(),
+      )
+      if (taken) return 'auth.errors.usernameTaken'
+      user.username = name
+      writeJson(KEYS.users, this.users)
+      return null
+    },
+
+    /** The name the story calls the hero by; empty gives the book's own name. */
+    setHeroName(heroName) {
+      const user = this.users.find((u) => u.id === this.userId)
+      if (!user) return 'auth.errors.wrongCredentials'
+      const name = String(heroName ?? '').trim()
+      if (name.length > 20) return 'auth.errors.usernameLength'
+      if (name) user.heroName = name
+      else delete user.heroName
       writeJson(KEYS.users, this.users)
       return null
     },
