@@ -11,6 +11,7 @@
     "dev": "quasar dev",
     "build": "quasar build",
     "test": "node --test \"tests/**/*.test.mjs\"",
+    "cms": "node tools/cms/server.mjs",
     "postinstall": "quasar prepare --silent",
     "check-story": "node scripts/check-story.mjs",
     "make-plural": "node tools/make-plural.mjs"
