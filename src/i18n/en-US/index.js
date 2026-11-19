@@ -1,6 +1,8 @@
 export default {
   appName: 'Kitarista',
   nav: {
+    series: 'More in the series',
+    atlas: 'The Atlas of Knowledge',
     bass: 'Bass',
     brass: 'Brass',
     strings: 'Strings',

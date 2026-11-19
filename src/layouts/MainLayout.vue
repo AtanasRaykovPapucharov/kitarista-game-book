@@ -68,6 +68,12 @@ const navItems = [
   // { to: '/about', label: 'nav.about', icon: 'info' },
 ]
 
+/* Books from the same series. They are other sites, so they open in a new
+   tab and the reader's adventure here is not lost. */
+const seriesItems = [
+  { href: 'https://scischool.vercel.app/', label: 'nav.atlas', icon: 'auto_stories' },
+]
+
 const footerItems = [
   { to: '/creators', label: 'nav.creators', icon: 'groups' },
   { to: '/privacy', label: 'nav.privacy', icon: 'shield' },
@@ -302,6 +308,28 @@ warmed.add(to) for (const r of router.resolve(to).matched) { const c = r.compone
               <q-icon :name="item.icon" />
             </q-item-section>
             <q-item-section>{{ t(item.label) }}</q-item-section>
+          </q-item>
+
+          <!-- the other books: they live elsewhere, so they open in a new tab -->
+          <q-item-label header class="drawer-group drawer-group--series">
+            {{ t('nav.series') }}
+          </q-item-label>
+          <q-item
+            v-for="item in seriesItems"
+            :key="item.href"
+            clickable
+            tag="a"
+            :href="item.href"
+            target="_blank"
+            rel="noopener"
+          >
+            <q-item-section avatar>
+              <q-icon :name="item.icon" />
+            </q-item-section>
+            <q-item-section>{{ t(item.label) }}</q-item-section>
+            <q-item-section side>
+              <q-icon name="open_in_new" size="15px" />
+            </q-item-section>
           </q-item>
         </q-list>
       </div>

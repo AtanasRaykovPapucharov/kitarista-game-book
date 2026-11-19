@@ -2050,3 +2050,10 @@ body.body--light {
 .q-drawer .drawer-footer .q-item.q-router-link--active {
   color: var(--gb-accent);
 }
+
+/* the heading over the other books in the series */
+.q-drawer .drawer-group--series {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gb-rule);
+}

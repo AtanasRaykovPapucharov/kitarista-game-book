@@ -1,6 +1,8 @@
 export default {
   appName: 'Китариста',
   nav: {
+    series: 'Други от поредицата',
+    atlas: 'Атласът на Знанието',
     bass: 'Бас',
     brass: 'Духови',
     strings: 'Струнни',
