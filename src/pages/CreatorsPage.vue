@@ -2,6 +2,11 @@
 import { useI18n } from 'vue-i18n'
 import { creator } from 'src/config/links'
 
+/* The story the book grew out of, as a PDF in src/assets. The file is
+   optional: without it the offer is simply not made. */
+const pdfs = import.meta.glob('../assets/*.pdf', { eager: true, query: '?url', import: 'default' })
+const storyPdf = Object.entries(pdfs).find(([path]) => /звездите/i.test(path))?.[1] ?? ''
+
 const { t } = useI18n()
 </script>
 
@@ -15,6 +20,12 @@ const { t } = useI18n()
         <p>{{ t('creators.story') }}</p>
         <p>{{ t('creators.app') }}</p>
       </div>
+
+      <p v-if="storyPdf" class="gb-note gb-note--body">
+        <a :href="storyPdf" target="_blank" rel="noopener noreferrer" class="gb-link">
+          <q-icon name="menu_book" size="18px" class="q-mr-xs" />{{ t('creators.readStory') }}
+        </a>
+      </p>
 
       <ul v-if="creator.github || creator.website || creator.email" class="gb-contact">
         <li v-if="creator.github">

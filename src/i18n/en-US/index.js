@@ -266,6 +266,7 @@ export default {
       'Game-books took off in the early 1980s with the Fighting Fantasy series by Steve Jackson and Ian Livingstone, and reached Bulgaria in the 1990s. The rules here follow their model.',
   },
   creators: {
+    readStory: 'Read the story “While You Listen to the Stars”',
     name: 'Atanas Papucharov',
     title: 'About the creators',
     unnamed: 'the author',
@@ -921,6 +922,12 @@ export default {
     tuning: 'Is the string higher or lower than the reference?',
   },
   coach: {
+    anyChord: 'Any chord you like',
+    anyChordLead: 'Pick a chord and I listen as you play it, note by note.',
+    chordKind: 'Kind',
+    voicing: 'Shape',
+    voicingN: 'Shape {n}',
+    noShape: 'There is no shape for this chord.',
     together: 'All together',
     openNamed: 'open string {string} ({open})',
     atNamed: 'string {string} ({open}), fret {fret}',

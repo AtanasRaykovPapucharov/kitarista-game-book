@@ -12,7 +12,20 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const OPEN = [64, 59, 55, 50, 45, 40] // string 1 (high E) … 6 (low E)
 const PC = ['A', 'Adiez', 'B', 'C', 'Cdiez', 'D', 'Ddiez', 'E', 'F', 'Fdiez', 'G', 'Gdiez']
-const ROOT_PC = { A: 9, Adiez: 10, B: 11, C: 0, Cdiez: 1, D: 2, Ddiez: 3, E: 4, F: 5, Fdiez: 6, G: 7, Gdiez: 8 }
+const ROOT_PC = {
+  A: 9,
+  Adiez: 10,
+  B: 11,
+  C: 0,
+  Cdiez: 1,
+  D: 2,
+  Ddiez: 3,
+  E: 4,
+  F: 5,
+  Fdiez: 6,
+  G: 7,
+  Gdiez: 8,
+}
 
 /** The new types, by the intervals above the root. */
 const TYPES = {
@@ -55,7 +68,9 @@ function search(rootPc, type) {
     const last = frets.length - 1 - [...frets].reverse().findIndex((f) => f !== null)
     for (let i = first; i <= last; i++) if (frets[i] === null) return
 
-    const pcs = new Set(frets.map((f, i) => (f === null ? null : (OPEN[i] + f) % 12)).filter((x) => x !== null))
+    const pcs = new Set(
+      frets.map((f, i) => (f === null ? null : (OPEN[i] + f) % 12)).filter((x) => x !== null),
+    )
     for (const m of must) if (!pcs.has(m)) return
     for (const p of pcs) if (!wanted.has(p)) return
 
@@ -104,7 +119,9 @@ let id = 0
 const nextId = () => `gen${(id++).toString(36).padStart(3, '0')}`
 
 function entry(v, name) {
-  const firstFret = v.lo > 3 ? v.lo : 0
+  // the file's convention: a note sounds at firstFret + fret, so a shape that
+  // starts high on the neck is written with the fret *before* its first one
+  const firstFret = v.lo > 3 ? v.lo - 1 : 0
   return {
     id: nextId(),
     name,
@@ -113,7 +130,7 @@ function entry(v, name) {
     hasBarre: v.barre,
     points: v.frets.map((f, i) => ({
       string: i + 1,
-      fret: f === null ? null : f === 0 ? 0 : f - firstFret + (firstFret ? 1 : 0),
+      fret: f === null ? null : f === 0 ? 0 : f - firstFret,
     })),
   }
 }
@@ -127,7 +144,9 @@ for (const root of PC) {
       console.log('no shape found for', root + type)
       continue
     }
-    made[root + type] = found.map((v, i) => entry(v, i === 0 ? `${root.replace('diez', '♯')}${type}` : ''))
+    made[root + type] = found.map((v, i) =>
+      entry(v, i === 0 ? `${root.replace('diez', '♯')}${type}` : ''),
+    )
     total += found.length
   }
 }

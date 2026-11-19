@@ -10,13 +10,17 @@ import { playNote, cues } from 'src/game/sound'
 
 /* One exercise on the real guitar: note after note, the app listens
    and moves on when it hears the right one. Emits done(). */
-const props = defineProps({ id: { type: String, required: true } })
+const props = defineProps({
+  id: { type: String, required: true },
+  /** A chord the reader picked: played instead of a prepared exercise. */
+  steps: { type: Array, default: null },
+})
 const emit = defineEmits(['done', 'next'])
 
 const { t } = useI18n()
 const { listening, error, heard, level, start, stop } = useListener()
 
-const steps = computed(() => EXERCISES[props.id].steps)
+const steps = computed(() => props.steps ?? EXERCISES[props.id].steps)
 const index = ref(0)
 const finished = ref(false)
 const current = computed(() => steps.value[index.value])
@@ -49,7 +53,7 @@ function resetRun() {
   ticker = null
 }
 
-watch(() => props.id, resetRun)
+watch([() => props.id, () => props.steps], resetRun)
 
 watch(listening, (on) => {
   if (on) {
@@ -190,7 +194,10 @@ const heardText = computed(() => {
 </script>
 
 <template>
-  <section class="play-along" :aria-label="t(`missions.list.${id}.title`)">
+  <section
+    class="play-along"
+    :aria-label="steps ? t('coach.anyChord') : t(`missions.list.${id}.title`)"
+  >
     <ol class="pa-steps" :aria-label="t('coach.steps')">
       <li v-for="(s, i) in steps" :key="i">
         <button
