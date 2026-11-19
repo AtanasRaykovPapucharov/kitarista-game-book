@@ -42,7 +42,8 @@ const parts = computed(
 
 <template>
   <q-page class="gb gb-cover">
-    <StarTwinkle />
+    <!-- the stars are for the night sky only -->
+    <StarTwinkle v-if="$q.dark.isActive" />
     <div class="gb-cover__inner">
       <p class="gb-cover__kind">{{ t('cover.kind') }}</p>
       <h1 class="gb-cover__title">{{ content.title }}</h1>
@@ -89,8 +90,10 @@ const parts = computed(
 </template>
 
 <style scoped>
-/* The cover is always a night sky, in light mode too, so it carries its
-   own light-on-dark colors. The gradient keeps the title readable. */
+/* Two covers: the night the story begins in, and – in light mode – the
+   morning after it, so the page belongs to the theme the reader chose.
+   Each carries its own colours, because one is light on dark and the
+   other dark on light. */
 .q-page.gb-cover {
   --gb-paper: #0a0b20;
   --gb-ink: #f1effa;
@@ -114,6 +117,28 @@ const parts = computed(
   background-repeat: no-repeat;
 }
 
+/* daylight: the same sky after sunrise, with the ink dark again */
+.body--light .q-page.gb-cover {
+  --gb-paper: #f4f2ee;
+  --gb-ink: #1f2347;
+  --gb-muted: #5a608a;
+  --gb-accent: #0a6c80;
+  --gb-hover: rgba(31, 35, 71, 0.07);
+  --gb-rule: rgba(31, 35, 71, 0.18);
+
+  background-image:
+    /* a little extra light where the title sits, so dark ink stays dark */
+    radial-gradient(120% 90% at 18% 22%, rgba(252, 250, 246, 0.72) 0%, rgba(252, 250, 246, 0) 62%),
+    linear-gradient(
+      90deg,
+      rgba(249, 247, 242, 0.7) 0%,
+      rgba(249, 247, 242, 0.34) 46%,
+      rgba(249, 247, 242, 0) 100%
+    ),
+    url('../assets/images/cover-day.webp');
+  background-position: 68% center;
+}
+
 @media (max-width: 1200px) {
   .q-page.gb-cover {
     background-image:
@@ -125,6 +150,17 @@ const parts = computed(
       ),
       url('../assets/images/cover-space-1200.webp');
   }
+
+  .body--light .q-page.gb-cover {
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(249, 247, 242, 0.9) 0%,
+        rgba(249, 247, 242, 0.55) 55%,
+        rgba(249, 247, 242, 0.08) 100%
+      ),
+      url('../assets/images/cover-day-1200.webp');
+  }
 }
 
 /* phones: the text spans the whole width, so the whole image is dimmed */
@@ -134,6 +170,18 @@ const parts = computed(
       linear-gradient(180deg, rgba(8, 9, 26, 0.7) 0%, rgba(8, 9, 26, 0.6) 100%),
       url('../assets/images/cover-space-1200.webp');
     background-position: 78% center;
+  }
+
+  .body--light .q-page.gb-cover {
+    /* lighter down the page, so the sunrise and the hill still show */
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(250, 248, 244, 0.84) 0%,
+        rgba(250, 248, 244, 0.62) 55%,
+        rgba(250, 248, 244, 0.3) 100%
+      ),
+      url('../assets/images/cover-day-1200.webp');
   }
 }
 </style>

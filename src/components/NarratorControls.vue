@@ -11,9 +11,13 @@ import {
   readCurrent,
   stop,
   voicesFor,
+  azureFits,
+  usingAzure,
+  AZURE_URI,
   voiceFor,
   chooseVoice,
 } from 'src/game/narrator'
+import { checkAzure } from 'src/game/azureVoice'
 
 /* The narrator's controls, in the app header – out of the story text.
    A play/stop button appears only where there is something to read;
@@ -25,17 +29,30 @@ const settings = useSettingsStore()
 
 const locale = computed(() => settings.locale)
 const voice = computed(() => voiceFor(locale.value))
-const voiceOptions = computed(() =>
-  voicesFor(locale.value).map((v) => ({ label: v.name, value: v.voiceURI })),
-)
+/* Kalina stands at the top of the list when she is available: she is the one
+   the book was written for, and the others are what the device happens to
+   have. */
+const voiceOptions = computed(() => {
+  const own = voicesFor(locale.value).map((v) => ({ label: v.name, value: v.voiceURI }))
+  return azureFits(locale.value) ? [{ label: t('narrator.kalina'), value: AZURE_URI }, ...own] : own
+})
 const langName = computed(() => t(`narrator.lang.${locale.value.startsWith('bg') ? 'bg' : 'en'}`))
-const canPlay = computed(() => narrator.on && canRead.value && !!voice.value && soundOn.value)
+const canPlay = computed(
+  () =>
+    narrator.on && canRead.value && (!!voice.value || usingAzure(locale.value)) && soundOn.value,
+)
 const notice = computed(() => {
   if (!narrator.on) return ''
-  if (!voice.value) return t('narrator.noVoice', { lang: langName.value })
+  if (!voice.value && !usingAzure(locale.value))
+    return t('narrator.noVoice', { lang: langName.value })
   if (!soundOn.value) return t('narrator.soundMuted')
   return ''
 })
+
+/** Someone is looking at the voices, so it is worth knowing if Kalina exists. */
+function onOpen() {
+  checkAzure()
+}
 
 function toggleRead() {
   if (speaking.value) stop()
@@ -72,7 +89,7 @@ function toggleRead() {
         class="narrator-dot"
         aria-hidden="true"
       />
-      <q-menu anchor="bottom middle" self="top middle" :offset="[0, 6]">
+      <q-menu @show="onOpen" anchor="bottom middle" self="top middle" :offset="[0, 6]">
         <div class="narrator-menu">
           <q-toggle
             v-model="narrator.on"

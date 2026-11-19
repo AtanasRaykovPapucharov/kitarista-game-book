@@ -189,6 +189,13 @@ function hitLive(id) {
 
 function onKey(e) {
   if (e.target.matches('input, select, textarea')) return
+  // Escape is how everyone stops something; here it silences the box
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    recording.value = false
+    counting.value = 0
+    return stop()
+  }
   if (e.code === 'Space') {
     e.preventDefault()
     return toggle()
@@ -959,5 +966,21 @@ watch(
 .dm__knob-actions {
   display: flex;
   gap: 8px;
+}
+
+/* A child's finger is wider than a mouse pointer: on a narrow screen the
+   steps grow and the grid scrolls sideways, instead of staying tiny. */
+@media (max-width: 760px) {
+  .dm__steps {
+    grid-template-columns: repeat(var(--dm-steps, 16), 2.1rem);
+  }
+
+  .dm__step {
+    height: 2rem;
+  }
+
+  .dm__ticks {
+    grid-template-columns: 11.5rem 6.6rem repeat(var(--dm-steps, 16), 2.1rem);
+  }
 }
 </style>

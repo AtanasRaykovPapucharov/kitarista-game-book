@@ -225,8 +225,7 @@ function remove() {
         </div>
       </dl>
       <!-- the two names the reader may change -->
-      <fieldset class="gb-fieldset gb-profile__names">
-        <legend>{{ t('profile.names') }}</legend>
+      <div class="gb-profile__names">
         <label class="gb-control">
           <FieldHelp :label="t('auth.username')" :help="t('profile.usernameHelp')" />
           <input v-model="names.username" type="text" class="gb-input" maxlength="20" />
@@ -241,7 +240,7 @@ function remove() {
             :placeholder="cast.hero"
           />
         </label>
-      </fieldset>
+      </div>
       <div v-if="namesChanged" class="gb-profile__actions gb-profile__actions--tight">
         <button type="button" class="gb-btn gb-btn--primary" @click="saveNames">
           {{ t('common.save') }}

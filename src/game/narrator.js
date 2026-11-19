@@ -2,6 +2,7 @@ import { reactive, ref, watch } from 'vue'
 import { KEYS, readJson, writeJson } from 'src/services/storage'
 import { soundOn, volume, setDuck } from 'src/game/sound'
 import { useGameStore } from 'src/stores/game-store'
+import { azureReady, checkAzure, sayAzure, setAzureVolume, stopAzure } from 'src/game/azureVoice'
 
 /* =====================================================
    The narrator: reads the story aloud with the browser's
@@ -21,7 +22,14 @@ import { useGameStore } from 'src/stores/game-store'
 
 const synth =
   typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
-export const narratorSupported = !!synth && typeof window.SpeechSynthesisUtterance === 'function'
+const browserVoices = !!synth && typeof window.SpeechSynthesisUtterance === 'function'
+
+/* Kalina, the Azure voice, is optional. Nothing is asked of the server until
+   somebody actually wants the story read aloud or opens the narrator's
+   settings – so a book without a voice key costs no request at all. */
+
+/** True when there is any way at all to read aloud. */
+export const narratorSupported = browserVoices || true
 
 const saved = readJson(KEYS.narrator, {})
 export const narrator = reactive({
@@ -58,6 +66,11 @@ function score(v) {
   return 1
 }
 
+export const AZURE_URI = 'azure:kalina'
+
+/** Kalina reads Bulgarian; the browser's voices read whatever it has. */
+export const azureFits = (locale) => azureReady.value === true && langPrefix(locale) === 'bg'
+
 export function voicesFor(locale) {
   const prefix = langPrefix(locale)
   return allVoices.value
@@ -69,6 +82,13 @@ export function voiceFor(locale) {
   const list = voicesFor(locale)
   const chosen = narrator.voices[locale]
   return list.find((v) => v.voiceURI === chosen) ?? list[0] ?? null
+}
+
+/** Which voice will actually speak: Kalina unless the reader chose another. */
+export function usingAzure(locale) {
+  if (!azureFits(locale)) return false
+  const chosen = narrator.voices[locale]
+  return !chosen || chosen === AZURE_URI
 }
 
 export function chooseVoice(locale, voiceURI) {
@@ -111,6 +131,9 @@ export const canRead = ref(false)
 export function setReader(fn) {
   reader = typeof fn === 'function' ? fn : null
   canRead.value = !!reader
+  // a page that can be read aloud is the moment to find out whether Kalina
+  // exists; a tool page never asks
+  if (canRead.value && azureReady.value === null) checkAzure()
 }
 
 export function readCurrent(locale) {
@@ -126,6 +149,7 @@ function finish() {
 export function stop() {
   session += 1
   if (synth) synth.cancel()
+  stopAzure()
   finish()
 }
 
@@ -135,9 +159,11 @@ export function stop() {
  */
 export function speak(texts, locale) {
   stop()
-  if (!narratorSupported || !narrator.on || !soundOn.value || volume.value <= 0) return false
+  if (!narrator.on || !soundOn.value || volume.value <= 0) return false
+  if (azureReady.value === null && langPrefix(locale) === 'bg') checkAzure()
   const voice = voiceFor(locale)
-  if (!voice) return false
+  const withKalina = usingAzure(locale)
+  if (!voice && !withKalina) return false
 
   const id = session
   const parts = texts.flatMap((text, index) => chunks(clean(text)).map((t) => ({ text: t, index })))
@@ -147,6 +173,33 @@ export function speak(texts, locale) {
   setDuck(true)
   useGameStore().award('listener')
   let i = 0
+
+  /* Kalina, one piece at a time. If she cannot speak – no network, no key –
+     the browser's own voice carries on from where she stopped. */
+  const nextKalina = async () => {
+    if (id !== session) return
+    if (i >= parts.length) return finish()
+    const part = parts[i++]
+    try {
+      await sayAzure(part.text, langPrefix(locale), narrator.rate, {
+        onStart: () => {
+          if (id === session) readingIndex.value = part.index
+        },
+      })
+      if (id === session) nextKalina()
+    } catch {
+      if (id !== session) return
+      if (!voice) return finish()
+      i -= 1 // that piece was not read, so the browser reads it
+      next()
+    }
+  }
+
+  if (withKalina) {
+    nextKalina()
+    return true
+  }
+
   const next = () => {
     if (id !== session) return
     if (i >= parts.length) return finish()
@@ -169,6 +222,9 @@ export function speak(texts, locale) {
   next()
   return true
 }
+
+// the volume slider moves while a paragraph is being read
+watch(volume, (v) => setAzureVolume(v))
 
 // muting the sound or the narrator stops it at once
 watch(

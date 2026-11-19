@@ -217,7 +217,6 @@ export default {
     lost: 'Defeat',
   },
   profile: {
-    names: 'Names',
     namesSaved: 'The names are saved.',
     heroName: 'Name in the story',
     usernameHelp: 'The name you sign in with. It must be free, and 2 to 20 characters.',
@@ -450,6 +449,7 @@ export default {
     removeTitle: 'Delete this song?',
   },
   narrator: {
+    kalina: 'Kalina – natural voice (Azure)',
     read: 'Read to me',
     stop: 'Stop',
     on: 'Narrator',
@@ -922,6 +922,14 @@ export default {
     tuning: 'Is the string higher or lower than the reference?',
   },
   coach: {
+    yourOwn: 'Choose for yourself',
+    anyInterval: 'Any interval you like',
+    anyIntervalLead: 'Pick a distance between two notes and hear it up, then back down.',
+    fromNote: 'From note',
+    andBack: 'And back down',
+    semitones: '{n} semitones',
+    anyScale: 'Any scale you like',
+    anyScaleLead: 'Pick a key and a scale, and I walk you up the neck note by note.',
     anyChord: 'Any chord you like',
     anyChordLead: 'Pick a chord and I listen as you play it, note by note.',
     chordKind: 'Kind',

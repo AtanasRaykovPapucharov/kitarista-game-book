@@ -193,6 +193,13 @@ function hitLive(row) {
 
 function onKey(e) {
   if (e.target.matches('input, select, textarea')) return
+  // Escape is how everyone stops something; here it silences the box
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    recording.value = false
+    counting.value = 0
+    return stop()
+  }
   if (e.code === 'Space') {
     e.preventDefault()
     return toggle()
@@ -696,8 +703,16 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
 }
 
 .nb-grid {
+  /* the ladder scrolls inside itself; the page never moves sideways */
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   padding-bottom: 4px;
+}
+
+.nb-row,
+.nb-ticks {
+  width: max-content;
 }
 
 .nb-ticks {
@@ -803,5 +818,20 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
 
 .nb-step.is-now {
   box-shadow: 0 0 0 2px var(--gb-ink) inset;
+}
+
+/* the same room for a finger as in the drum box */
+@media (max-width: 760px) {
+  .nb-steps {
+    grid-template-columns: repeat(var(--nb-steps, 16), 2.1rem);
+  }
+
+  .nb-step {
+    height: 2rem;
+  }
+
+  .nb-ticks {
+    grid-template-columns: 5.6rem 2rem repeat(var(--nb-steps, 16), 2.1rem);
+  }
 }
 </style>

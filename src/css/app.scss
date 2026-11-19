@@ -1703,10 +1703,15 @@ body.body--light {
   opacity: 1;
 }
 
-/* a page settles rather than fades in: short, and never from nothing, so a
-   click feels answered at once */
-.gb,
-.q-page {
+/* A page settles rather than fades in: short, and never from nothing, so a
+   click feels answered at once.
+
+   It is the inner column that moves, not the page itself: a transform on the
+   page would make it the containing block for anything fixed inside it, and
+   the floating sheet button on a phone would stop being fixed. */
+.gb-wide,
+.gb-narrow,
+.gb-reading {
   animation: gb-rise 0.16s ease-out both;
 }
 
@@ -2056,4 +2061,64 @@ body.body--light {
   margin-top: 4px;
   padding-top: 8px;
   border-top: 1px solid var(--gb-rule);
+}
+
+/* A field is allowed to shrink. Without this a long option name makes the
+   select wider than the phone and the whole page slides sideways. */
+.gb-control {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gb-select,
+.gb-input {
+  max-width: 100%;
+}
+
+.gb-panel {
+  max-width: 100%;
+}
+
+/* =====================================================
+   On a phone a finger is the pointer.
+
+   The guideline is a target of about 44px; a dense tool row cannot give
+   that, but everything a child actually aims at – the header, the buttons,
+   the choices in the book – can and now does. The tool grids are left out
+   on purpose: they have their own sizes and their own scrolling.
+===================================================== */
+@media (max-width: 760px) {
+  .q-header .q-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .gb-btn,
+  .gb-select,
+  .gb-input,
+  .turn-to {
+    min-height: 44px;
+  }
+
+  .q-drawer .q-item {
+    min-height: 46px;
+  }
+
+  /* checkboxes and switches: the label is part of the target */
+  .gb-panel label,
+  .composer__toggle,
+  .nb-toggle,
+  .dm__toggle {
+    min-height: 40px;
+  }
+
+  /* nothing a child has to read should be smaller than this */
+  .gb-note,
+  .gb-hint,
+  .dm__hint,
+  .nb-hint,
+  .composer__hint,
+  .gb-coach__meta {
+    font-size: 0.86rem;
+  }
 }

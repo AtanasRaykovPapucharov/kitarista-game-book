@@ -332,6 +332,17 @@ function pass() {
   )
 }
 
+/* Escape stops the song, the way it stops anything else. */
+function onKey(e) {
+  if (e.key !== 'Escape' || e.target.matches('input, select, textarea')) return
+  if (playing.value) {
+    e.preventDefault()
+    stop()
+  }
+}
+if (typeof window !== 'undefined') window.addEventListener('keydown', onKey)
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
 function play() {
   if (playing.value) return stop()
   loadedBand = {}
