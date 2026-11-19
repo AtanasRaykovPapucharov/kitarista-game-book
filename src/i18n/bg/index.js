@@ -57,7 +57,7 @@ export default {
   },
   cover: {
     kind: 'Книга-игра, в която ти си героят',
-    sections: '{count} секции и 5 финала',
+    sections: '{count} секции и {endings} финала',
     start: 'Започни ново приключение',
     continue: 'Продължи от секция {number}',
     newGame: 'Започни отначало',

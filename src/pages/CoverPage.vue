@@ -9,6 +9,9 @@ import { useGameStore } from 'src/stores/game-store'
 import { useStory } from 'src/game/useStory'
 import { ENDINGS, SECTION_COUNT } from 'src/story/book'
 
+/** However many endings the book has; the cover must never state its own. */
+const ENDING_COUNT = Object.keys(ENDINGS).length
+
 const { t, locale } = useI18n()
 const $q = useQuasar()
 const router = useRouter()
@@ -50,7 +53,9 @@ const parts = computed(
       <!-- the credit stays; the story itself is offered on the creators' page -->
       <p class="gb-cover__byline">{{ parts.before }}{{ parts.link }}{{ parts.after }}</p>
       <p class="gb-cover__pitch">{{ pitch() }}</p>
-      <p class="gb-cover__meta">{{ t('cover.sections', { count: SECTION_COUNT }) }}</p>
+      <p class="gb-cover__meta">
+        {{ t('cover.sections', { count: SECTION_COUNT, endings: ENDING_COUNT }) }}
+      </p>
 
       <div class="gb-cover__actions">
         <template v-if="auth.isLoggedIn">
@@ -76,7 +81,7 @@ const parts = computed(
       </div>
 
       <p v-if="auth.isLoggedIn" class="gb-cover__status">
-        {{ t('cover.endingsFound', { found, total: Object.keys(ENDINGS).length }) }}
+        {{ t('cover.endingsFound', { found, total: ENDING_COUNT }) }}
         <template v-if="inProgress">
           <br />{{
             t('cover.lastPlayed', {

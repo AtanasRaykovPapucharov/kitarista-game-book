@@ -57,7 +57,7 @@ export default {
   },
   cover: {
     kind: 'A game-book in which you are the hero',
-    sections: '{count} sections and 5 endings',
+    sections: '{count} sections and {endings} endings',
     start: 'Start a new adventure',
     continue: 'Continue from section {number}',
     newGame: 'Start over',
