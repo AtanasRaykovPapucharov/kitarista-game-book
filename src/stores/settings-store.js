@@ -1,4 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
+import { applyHead } from 'src/services/head'
 import { Quasar } from 'quasar'
 import quasarLangEn from 'quasar/lang/en-US.js'
 import quasarLangBg from 'quasar/lang/bg.js'
@@ -26,7 +27,7 @@ export const useSettingsStore = defineStore('settings', {
       this.locale = locale
       i18n.global.locale = locale
       saveLocale(locale)
-      if (typeof document !== 'undefined') document.documentElement.lang = locale
+      applyHead(locale, i18n.global.t)
       if (quasarLangPacks[locale]) Quasar.lang.set(quasarLangPacks[locale])
       // the practice-room tools are English in the code; translate them on the page
       setPracticeLanguage(locale)

@@ -1296,6 +1296,13 @@ export default {
       'Which drum beat runs under the song. “My own beat” is whatever is in Drums right now.',
     bandPart: 'Which of your parts from this family plays along with the song.',
   },
+  head: {
+    site: 'Kitarista',
+    title: 'Kitarista – While You Listen to the Stars',
+    description:
+      'A guitar game-book: a boy is given a guitar and a voice from the depths of space. Dice, choices, lessons and a song of your own.',
+    share: 'A guitar game-book with dice, choices, lessons and a song of your own.',
+  },
   about: {
     title: 'About',
     body: 'Kitarista is built with Quasar, Vue 3, Pinia and vue-i18n. The game-book “While You Listen to the Stars” is based on a story by Atanas Papucharov.',
