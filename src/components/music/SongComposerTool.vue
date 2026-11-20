@@ -49,6 +49,13 @@ const prog = ref(['Am', 'F', 'C', 'G'])
    d = step of the scale, len = how many sixteenths the note lasts.
    The cells a note runs over stay null, so the grid shows its real length. */
 const melody = ref(Array(4 * PER_BAR).fill(null))
+/* Bars whose chord is kept quiet: the melody still plays, so a tune can be
+   heard on its own, or against only some of the harmony. */
+const muted = ref([])
+const isMuted = (i) => muted.value.includes(i)
+const toggleMute = (i) => {
+  muted.value = isMuted(i) ? muted.value.filter((x) => x !== i) : [...muted.value, i]
+}
 const NOTE_LENGTHS = [
   { key: 'sixteenth', len: 1 },
   { key: 'eighth', len: 2 },
@@ -306,7 +313,9 @@ function pass() {
       setTimeout(
         () => {
           at.value = i
-          if (i % PER_BAR === 0) playChord(prog.value[i / PER_BAR], { delay: 0 })
+          if (i % PER_BAR === 0 && !isMuted(i / PER_BAR)) {
+            playChord(prog.value[i / PER_BAR], { delay: 0 })
+          }
           if (clicks.value && i % 4 === 0) cues.tick(i / 4)
           if (drums.value) playDrumsAt(i)
           if (bandOn.value) playBandAt(i)
@@ -376,7 +385,7 @@ const written = computed(() => melody.value.filter(Boolean).length)
 /* The work is kept in this browser, so nothing is lost on the way to
    the Note sheet and back. */
 watch(
-  [root, scaleKey, bpm, prog, melody, loop, clicks, drums, drumBeat, bandOn, band],
+  [root, scaleKey, bpm, prog, melody, muted, loop, clicks, drums, drumBeat, bandOn, band],
   () => {
     try {
       localStorage.setItem(
@@ -389,6 +398,7 @@ watch(
           melody: melody.value,
           loop: loop.value,
           clicks: clicks.value,
+          muted: muted.value,
           drums: drums.value,
           drumBeat: drumBeat.value,
           band: bandOn.value,
@@ -419,6 +429,7 @@ onMounted(() => {
     while (melody.value.length < prog.value.length * PER_BAR) melody.value.push(null)
     loop.value = !!raw.loop
     clicks.value = !!raw.clicks
+    if (Array.isArray(raw.muted)) muted.value = raw.muted
     drums.value = !!raw.drums
     bandOn.value = !!raw.band
     if (raw.bandPicks) band.value = { ...band.value, ...raw.bandPicks }
@@ -604,7 +615,7 @@ const positions = computed(() =>
         v-for="(c, i) in prog"
         :key="i"
         class="composer__bar"
-        :class="{ 'is-now': at >= 0 && Math.floor(at / 4) === i }"
+        :class="{ 'is-now': at >= 0 && Math.floor(at / 4) === i, 'is-quiet': isMuted(i) }"
       >
         <p class="composer__bar-num">{{ t('composer.bar', { n: i + 1 }) }}</p>
         <select
@@ -617,6 +628,17 @@ const positions = computed(() =>
         </select>
         <ChordDiagram :chord="c" />
         <div class="composer__bar-tools">
+          <button
+            type="button"
+            class="composer__mute"
+            :class="{ 'is-muted': isMuted(i) }"
+            :aria-pressed="isMuted(i)"
+            :aria-label="t(isMuted(i) ? 'composer.unmuteBar' : 'composer.muteBar', { n: i + 1 })"
+            :title="t(isMuted(i) ? 'composer.unmuteBar' : 'composer.muteBar', { n: i + 1 })"
+            @click="toggleMute(i)"
+          >
+            <q-icon :name="isMuted(i) ? 'volume_off' : 'volume_up'" size="17px" />
+          </button>
           <button
             type="button"
             :title="t('composer.hear')"
@@ -922,6 +944,33 @@ const positions = computed(() =>
   grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
   gap: 10px;
   max-width: 42rem;
+}
+
+.composer__mute {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gb-muted);
+  cursor: pointer;
+}
+
+.composer__mute:hover,
+.composer__mute:focus-visible {
+  color: var(--gb-accent);
+}
+
+.composer__mute.is-muted {
+  color: var(--gb-warm);
+}
+
+.composer__bar.is-quiet .composer__select,
+.composer__bar.is-quiet .chord-diagram {
+  opacity: 0.45;
 }
 
 .composer__bar {

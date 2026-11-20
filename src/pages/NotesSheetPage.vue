@@ -8,8 +8,11 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div>
-    <h1 class="sr-only">{{ t('nav.notes') }}</h1>
-    <NoteSheet />
-  </div>
+  <q-page class="gb">
+    <div class="gb-wide">
+      <h1 class="gb-page-title">{{ t('notesPage.title') }}</h1>
+      <p class="gb-lead">{{ t('notesPage.lead') }}</p>
+      <NoteSheet />
+    </div>
+  </q-page>
 </template>

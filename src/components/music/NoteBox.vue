@@ -3,8 +3,17 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppDialog from 'src/components/AppDialog.vue'
 import FieldHelp from './FieldHelp.vue'
-import { FAMILIES, RANGES, STYLES_OF, deletePart, savePart, savedParts } from 'src/game/instruments'
-import { noteMachine, playInstrument, soundOn, toggleSound } from 'src/game/sound'
+import {
+  FAMILIES,
+  RANGES,
+  STYLES_OF,
+  deletePart,
+  partFor,
+  savePart,
+  savedParts,
+} from 'src/game/instruments'
+import { noteMachine, playDrum, playInstrument, soundOn, toggleSound } from 'src/game/sound'
+import { savedDrumKit } from 'src/game/drums'
 import { NOTE_NAMES, SCALES } from './toneAnalysis'
 
 /* A step box for instruments that play notes rather than hits.
@@ -59,6 +68,14 @@ const countIn = ref(true)
 const counting = ref(0)
 const parts = ref(savedParts(props.family)) // the lines saved under a name
 const partName = ref('')
+/* The others, heard along with this box. Each family is read when playing
+   starts, so a change made next door is heard on the next run. */
+const WITH_ME = ['bass', 'brass', 'strings'].filter((f) => f !== props.family)
+const withOthers = ref(false)
+const withDrums = ref(false)
+let along = []
+let alongDrums = null
+
 const showHelp = ref(false)
 
 const bars = computed(() => Math.ceil(steps.value / PER_BAR))
@@ -110,6 +127,34 @@ function notesAt(i) {
     return [] // the count-in clicks come from the metronome below
   }
   const seconds = 60 / bpm.value / 4
+
+  // the neighbours: their grids count in sixteenths, like this one
+  for (const part of along) {
+    const len = Math.max(16, Number(part.steps) || 16)
+    for (const [midi, at, accent] of part.notes) {
+      if (at !== i % len) continue
+      out.push({
+        id: part.instrument,
+        style: part.style,
+        midi,
+        gain: (part.level ?? 0.75) * (accent ? 0.8 : 0.55),
+        hold: Math.max(0.12, seconds * 4 * (part.hold ?? 1)),
+      })
+    }
+  }
+  if (alongDrums) {
+    const step = i % alongDrums.steps
+    for (const r of alongDrums.rows) {
+      if (r.steps.includes(step)) {
+        playDrum(r.id, {
+          gain: r.level * (r.accents.includes(step) ? 0.85 : 0.55),
+          tune: r.tune,
+          decay: r.decay,
+        })
+      }
+    }
+  }
+
   pitches.value.forEach((midi, row) => {
     const cell = notes[keyOf(row, i)]
     if (!cell) return
@@ -126,6 +171,9 @@ function notesAt(i) {
 
 function toggle() {
   if (playing.value) return stop()
+  // what the neighbours hold right now
+  along = withOthers.value ? WITH_ME.map((f) => partFor(f)).filter((p) => p?.notes?.length) : []
+  alongDrums = withDrums.value ? savedDrumKit() : null
   if (!soundOn.value) toggleSound()
   machine = noteMachine({
     steps: steps.value,
@@ -154,6 +202,7 @@ function restartIfPlaying() {
 
 watch(bpm, (v) => machine?.setBpm(v))
 watch([swing, steps], restartIfPlaying)
+watch([withOthers, withDrums], restartIfPlaying)
 watch([instrument, style], () => save())
 onBeforeUnmount(stop)
 
@@ -343,6 +392,8 @@ function save() {
         level: level.value,
         hold: hold.value,
         notes: Object.entries(notes).map(([k, v]) => [k, v.accent ? 1 : 0]),
+        // the same line by pitch, so the other rooms can play it as written
+        part: currentPart(),
       }),
     )
   } catch {
@@ -508,6 +559,18 @@ watch([root, scaleKey, octaves, baseOctave, level, hold], save)
       <label class="nb-toggle">
         <input v-model="countIn" type="checkbox" />
         {{ t('drums.countIn') }}
+      </label>
+
+      <!-- hear the rest of the band while writing this part -->
+      <label class="nb-toggle">
+        <input v-model="withOthers" type="checkbox" />
+        <q-icon name="groups" size="18px" />
+        {{ t('notebox.withOthers') }}
+      </label>
+      <label class="nb-toggle">
+        <input v-model="withDrums" type="checkbox" />
+        <q-icon name="album" size="18px" />
+        {{ t('drums.title') }}
       </label>
 
       <span v-if="counting > 0" class="nb-counting" role="status">

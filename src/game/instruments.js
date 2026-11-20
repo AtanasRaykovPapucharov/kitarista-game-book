@@ -652,11 +652,16 @@ export function deletePart(name, family) {
   return savedParts(family)
 }
 
-/** One saved part by name, or the box's current state when no name is given. */
+/**
+ * One saved part by name, or whatever the box holds right now. Both come back
+ * in the same shape – notes as [midi, step, accent] – because the box keeps a
+ * copy in that form beside its own rows.
+ */
 export function partFor(family, name) {
   if (name) return savedParts(family).find((p) => p.name === name)?.part ?? null
   try {
-    return JSON.parse(localStorage.getItem(`kitarista-notes-${family}`) || 'null')
+    const raw = JSON.parse(localStorage.getItem(`kitarista-notes-${family}`) || 'null')
+    return raw?.part?.notes?.length ? raw.part : null
   } catch {
     return null
   }

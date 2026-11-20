@@ -992,6 +992,8 @@ export default {
     },
   },
   composer: {
+    muteBar: 'Silence the chord in bar {n}',
+    unmuteBar: 'Bring back the chord in bar {n}',
     noParts: 'Write a part in Bass, Brass or Strings to have them play along.',
     sec1: 'Mode',
     sec2: 'Harmony',
@@ -1143,6 +1145,7 @@ export default {
     },
   },
   notebox: {
+    withOthers: 'With the other instruments',
     style: 'Way of playing',
     styles: {
       bowed: 'Bowed',
@@ -1302,6 +1305,18 @@ export default {
     description:
       'A guitar game-book: a boy is given a guitar and a voice from the depths of space. Dice, choices, lessons and a song of your own.',
     share: 'A guitar game-book with dice, choices, lessons and a song of your own.',
+  },
+  tunerPage: {
+    title: 'Tuner',
+    lead: 'Pluck a string and listen. The needle shows whether you are under or over the note, and the circle lights up when you hit it.',
+  },
+  notesPage: {
+    title: 'Note sheet',
+    lead: 'A place to write down what you found: notes, rests and bars, as in a real notebook.',
+  },
+  compasPage: {
+    title: 'Compás sheet',
+    lead: 'A flamenco rhythm is counted in twelve. Here you mark which beats are the strong ones.',
   },
   about: {
     title: 'About',

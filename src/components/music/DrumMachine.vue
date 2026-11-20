@@ -12,7 +12,8 @@ import {
   saveKit,
   savedKits,
 } from 'src/game/drums'
-import { drumMachine, playDrum, soundOn, toggleSound } from 'src/game/sound'
+import { drumMachine, playDrum, soundOn, toggleSound, playInstrument } from 'src/game/sound'
+import { partFor } from 'src/game/instruments'
 
 /* A drum box in the old manner: one row per drum, sixteen steps across,
    and the knobs for the drum you have selected. */
@@ -27,6 +28,11 @@ const bars = computed(() => Math.ceil(steps.value / PER_BAR))
 const human = ref(0) // a little looseness, so it does not sound like a machine
 const click = ref(false) // a metronome on every beat
 const recording = ref(false)
+/* The written parts, heard along with the beat. Read when playing starts, so
+   a change made in another room is heard on the next run. */
+const withOthers = ref(false)
+let along = []
+
 const showHelp = ref(false) // the two lines of "how this works"
 const kits = ref(savedKits()) // the beats saved under a name
 const kitName = ref('')
@@ -82,12 +88,29 @@ function rowsAt(i) {
   if (click.value && i % 4 === 0) {
     out.push({ id: 'rim', gain: i === 0 ? 0.5 : 0.3, tune: 0.6, decay: 0.5 })
   }
+
+  // the parts written in Bass, Brass and Strings, on the same sixteenths
+  const seconds = 60 / bpm.value / 4
+  for (const part of along) {
+    const len = Math.max(16, Number(part.steps) || 16)
+    for (const [midi, at, accent] of part.notes) {
+      if (at !== i % len) continue
+      playInstrument(part.instrument, midi, {
+        style: part.style,
+        gain: (part.level ?? 0.75) * (accent ? 0.8 : 0.55),
+        hold: Math.max(0.12, seconds * 4 * (part.hold ?? 1)),
+      })
+    }
+  }
   return out
 }
 
 function toggle() {
   if (playing.value) return stop()
   if (!soundOn.value) toggleSound()
+  along = withOthers.value
+    ? ['bass', 'brass', 'strings'].map((f) => partFor(f)).filter((p) => p?.notes?.length)
+    : []
   machine = drumMachine({
     steps: steps.value,
     bpm: bpm.value,
@@ -115,7 +138,7 @@ function stop() {
 
 watch(bpm, (v) => machine?.setBpm(v))
 // swing and the length are read when a machine starts, so restart on a change
-watch([swing, steps], restartIfPlaying)
+watch([swing, steps, withOthers], restartIfPlaying)
 onBeforeUnmount(stop)
 
 /* ---------- editing ---------- */
@@ -552,6 +575,13 @@ watch(
         <input v-model="click" type="checkbox" />
         <q-icon name="av_timer" size="18px" />
         {{ t('drums.click') }}
+      </label>
+
+      <!-- hear the written parts along with the beat -->
+      <label class="dm__toggle">
+        <input v-model="withOthers" type="checkbox" />
+        <q-icon name="groups" size="18px" />
+        {{ t('notebox.withOthers') }}
       </label>
 
       <label class="dm__toggle">
