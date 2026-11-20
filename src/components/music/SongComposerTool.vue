@@ -3,11 +3,20 @@ import FieldHelp from './FieldHelp.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
 import { useGameStore } from 'src/stores/game-store'
 import ChordDiagram from 'src/components/claude/ChordDiagram.vue'
 import MiniFretboard from 'src/components/claude/MiniFretboard.vue'
 import { NOTE_NAMES, SCALES } from './toneAnalysis'
 import { cues, playChord, playDrum, playNote } from 'src/game/sound'
+import {
+  renderChord,
+  renderDrum,
+  renderInstrument,
+  renderNote,
+  renderOffline,
+} from 'src/game/sound'
+import { toWav, download } from 'src/game/wav'
 import { DRUM_PATTERNS, savedDrumKit, savedKits } from 'src/game/drums'
 import { partFor, savedParts } from 'src/game/instruments'
 import { playInstrument } from 'src/game/sound'
@@ -18,6 +27,7 @@ import { copyNotes, markPending } from './notation'
    written down (Note sheet) or kept as your own. */
 const { t } = useI18n()
 const game = useGameStore()
+const $q = useQuasar()
 const router = useRouter()
 
 const USEFUL = [
@@ -302,6 +312,86 @@ function stop() {
   playing.value = false
   at.value = -1
   round.value = 0
+}
+
+/* ---------- the song as a file ----------
+   The same arrangement, written out instead of played: one pass, rendered
+   offline, handed over as a WAV the child can send to anyone. */
+const saving = ref(false)
+
+async function saveAudio() {
+  if (saving.value || !written.value) return
+  saving.value = true
+  try {
+    const step = 60 / bpm.value / 4
+    const seconds = stepCount.value * step + 2.5 // room for the last note to ring
+    const kit = drums.value
+      ? drumBeat.value.startsWith('drums:')
+        ? savedDrumKit(drumBeat.value.slice(6))
+        : savedDrumKit()
+      : null
+    const parts = bandOn.value
+      ? FAMILIES.map((f) => {
+          const pick = band.value[f]
+          return pick ? partFor(f, pick === 'mine' ? '' : pick) : null
+        }).filter((p) => p?.notes?.length)
+      : []
+
+    const buffer = await renderOffline(seconds, (dest) => {
+      for (let i = 0; i < stepCount.value; i++) {
+        const t = i * step
+        if (i % PER_BAR === 0 && !isMuted(i / PER_BAR))
+          renderChord(dest, t, prog.value[i / PER_BAR])
+        const cell = melody.value[i]
+        if (cell) renderNote(dest, t, midis.value[cell.d], 0.4)
+
+        if (drums.value) {
+          const beat = kit ?? DRUM_PATTERNS[drumBeat.value] ?? DRUM_PATTERNS.rock
+          if (kit) {
+            const at = (i * 2) % kit.steps
+            for (const r of kit.rows) {
+              if (r.steps.includes(at)) {
+                renderDrum(dest, t, r.id, {
+                  gain: r.level * (r.accents.includes(at) ? 1 : 0.62),
+                  tune: r.tune,
+                  decay: r.decay,
+                })
+              }
+            }
+          } else {
+            const inBar = (i % PER_BAR) * 2
+            for (const [id, steps] of Object.entries(beat)) {
+              if (steps.includes(inBar)) {
+                renderDrum(dest, t, id, { gain: inBar % 4 === 0 ? 0.8 : 0.55 })
+              }
+            }
+          }
+        }
+
+        for (const part of parts) {
+          const len = Math.max(16, Number(part.steps) || 16)
+          for (const [midi, at, accent] of part.notes) {
+            if (at !== (i * 2) % len) continue
+            renderInstrument(dest, t, {
+              id: part.instrument,
+              style: part.style,
+              midi,
+              gain: (part.level ?? 0.75) * (accent ? 1 : 0.68),
+              hold: Math.max(0.15, step * 2 * (part.hold ?? 1)),
+            })
+          }
+        }
+      }
+    })
+
+    if (!buffer) {
+      $q.notify({ message: t('composer.noAudio'), color: 'warning', position: 'top' })
+      return
+    }
+    download(toWav(buffer), `${t('composer.songFile')}.wav`)
+  } finally {
+    saving.value = false
+  }
 }
 
 /** One pass of the song; schedules the next one when looping. */
@@ -822,6 +912,15 @@ const positions = computed(() =>
       </button>
       <button type="button" class="gb-btn" :disabled="!written" @click="sendToSheet">
         <q-icon name="library_music" size="16px" class="q-mr-xs" />{{ t('composer.toSheet') }}
+      </button>
+      <button
+        type="button"
+        class="gb-btn gb-btn--primary"
+        :disabled="!written || saving"
+        @click="saveAudio"
+      >
+        <q-icon name="download" size="18px" class="q-mr-xs" />
+        {{ saving ? t('composer.saving') : t('composer.saveAudio') }}
       </button>
       <button type="button" class="gb-btn" :disabled="!written" @click="copyText">
         <q-icon name="content_copy" size="16px" class="q-mr-xs" />{{ t('composer.copy') }}

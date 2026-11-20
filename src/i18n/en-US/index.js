@@ -992,6 +992,10 @@ export default {
     },
   },
   composer: {
+    saveAudio: 'Save as audio',
+    saving: 'Saving…',
+    songFile: 'my-song',
+    noAudio: 'This browser cannot write audio.',
     muteBar: 'Silence the chord in bar {n}',
     unmuteBar: 'Bring back the chord in bar {n}',
     noParts: 'Write a part in Bass, Brass or Strings to have them play along.',
@@ -1059,6 +1063,7 @@ export default {
     kept: 'The melody is kept in your adventure.',
   },
   stats2: {
+    faster: 'from {was}s to {now}s',
     title: 'Your own numbers',
     empty: 'What you play and learn will gather here. Start with an exercise in the practice room.',
     adventures: 'adventures',
@@ -1317,6 +1322,15 @@ export default {
   compasPage: {
     title: 'Compás sheet',
     lead: 'A flamenco rhythm is counted in twelve. Here you mark which beats are the strong ones.',
+  },
+  daily: {
+    title: 'Today’s two minutes',
+    kind: { chord: 'Chord', scale: 'Scale', interval: 'Interval' },
+    go: 'Let’s go',
+    again: 'Once more',
+    streak: '{n} days in a row',
+    streakHelp: 'One missed day does not count. Two in a row end the run.',
+    recent: 'You played on {n} of the last {of} days',
   },
   about: {
     title: 'About',

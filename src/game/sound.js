@@ -100,6 +100,49 @@ function buildBus() {
   return { input, master }
 }
 
+/* =====================================================
+   Rendering, instead of playing.
+
+   The same code that sounds a note can write it to a file: the context is
+   swapped for an offline one, the caller schedules everything as usual, and
+   what comes back is the finished audio. Nothing in the instruments or the
+   drums has to know about it.
+===================================================== */
+
+/**
+ * Renders `seconds` of whatever `schedule(dest, startTime)` arranges.
+ * Returns an AudioBuffer, or null when the browser cannot render offline.
+ */
+export async function renderOffline(seconds, schedule) {
+  const Offline = typeof window !== 'undefined' && (window.OfflineAudioContext || window.webkitOfflineAudioContext)
+  if (!Offline) return null
+
+  const liveCtx = ctx
+  const liveBus = bus
+  const liveDuck = duck
+  try {
+    ctx = new Offline(2, Math.ceil(44100 * seconds), 44100)
+    bus = buildBus()
+    duck = 1
+    bus.master.gain.value = MAX_GAIN
+    schedule(bus.input, 0)
+    return await ctx.startRendering()
+  } catch {
+    return null
+  } finally {
+    ctx = liveCtx
+    bus = liveBus
+    duck = liveDuck
+  }
+}
+
+/* The same sounds, at a time of the caller's choosing. Used only while
+   rendering: live playing always means "now". */
+export const renderNote = (dest, t, midi, gain = 0.4) => pluck(dest, t, midi, gain)
+export const renderChord = (dest, t, name, opts = {}) => chord(dest, t, name, { gain: 0.26, ...opts })
+export const renderDrum = (dest, t, id, opts = {}) => DRUMS[id]?.play(ctx, dest, t, opts)
+export const renderInstrument = (dest, t, opts) => playStyled(ctx, dest, t, opts)
+
 /** The chain's input at the current volume, or null when silent. */
 function out() {
   if (!interacted || !soundOn.value || volume.value <= 0 || typeof window === 'undefined')

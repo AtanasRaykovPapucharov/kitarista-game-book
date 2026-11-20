@@ -51,6 +51,9 @@ const lastDay = computed(() => (stats.value.days?.length ? date(stats.value.days
 const anything = computed(
   () => practice.value.length || movesTotal.value || duels.value.rounds || coach.value.length,
 )
+
+/** How much quicker the exercise goes now than the very first time. */
+const faster = (c) => c.firstSeconds && c.bestSeconds && c.firstSeconds - c.bestSeconds >= 2
 </script>
 
 <template>
@@ -116,6 +119,10 @@ const anything = computed(
               <template v-if="c.bestSeconds">
                 · {{ t('stats2.best', { s: c.bestSeconds }) }}</template
               >
+              <!-- the one number that shows the child is getting better -->
+              <span v-if="faster(c)" class="stats__better">
+                {{ t('stats2.faster', { was: c.firstSeconds, now: c.bestSeconds }) }}
+              </span>
             </b>
           </li>
         </ul>
@@ -180,5 +187,17 @@ const anything = computed(
 
 .stats__list b {
   font-variant-numeric: lining-nums;
+}
+
+.stats__better {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gb-good) 16%, transparent);
+  color: var(--gb-good);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
 }
 </style>

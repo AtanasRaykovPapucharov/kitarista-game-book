@@ -226,6 +226,9 @@ export const useGameStore = defineStore('game', {
           total: total || was.total,
           bestFirstTry: Math.max(was.bestFirstTry, firstTry),
           bestSeconds: was.bestSeconds ? Math.min(was.bestSeconds, seconds) : seconds,
+          // the very first time, kept for good: it is what "better than before"
+          // is measured against
+          firstSeconds: was.firstSeconds ?? seconds,
         },
       }
       this.persist()

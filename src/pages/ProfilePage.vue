@@ -1,4 +1,5 @@
 <script setup>
+import DailyTask from 'src/components/game/DailyTask.vue'
 import { castFor } from 'src/story/cast'
 import FieldHelp from 'src/components/music/FieldHelp.vue'
 // dates read as they do in each language
@@ -263,6 +264,8 @@ function remove() {
           {{ t('common.cancel') }}
         </button>
       </div>
+
+      <DailyTask />
 
       <h2 class="gb-subtitle">{{ t('stats2.title') }}</h2>
       <StatsPanel />
