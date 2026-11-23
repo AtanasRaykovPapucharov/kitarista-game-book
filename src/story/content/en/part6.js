@@ -187,7 +187,7 @@ export default {
     text: [
       'The dark opens – and instead of one face you see four.',
       'The nameless Colour from the well. The Old One who breathed under the sea. The Echo that called with your mother’s voice. And the thing behind old Tsanko’s window, beyond the wall where there is no city.',
-      '“We are not four,” they say with one voice. “We are one. You only met us from four sides – like someone walking round a mountain who thinks they have seen four mountains.”',
+      '“We are not four,” they say with one voice. “We are one. You only met us from four sides, the way a man walks round a mountain and thinks he has seen four mountains.”',
       '“We drank because we were hungry. We breathed because we were alone. We imitated because we did not know how to sing. We watched because no one ever watched us.”',
       'And for the first time you understand: the Dark is not evil. The Dark is vast, lonely and clumsy. Like a child who does not know how to ask.',
       '“You saw us whole,” they say. “No one has ever seen us whole.”',

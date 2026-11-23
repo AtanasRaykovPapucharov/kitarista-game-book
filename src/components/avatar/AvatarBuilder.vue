@@ -112,7 +112,7 @@ async function download() {
     a.download = `${seed.value}-avatar.png`
     a.click()
   } catch {
-    $q.notify({ message: t('avatar.downloadFailed'), color: 'warning', position: 'top' })
+    $q.notify({ message: t('avatar.downloadFailed'), color: 'warning' })
   }
 }
 

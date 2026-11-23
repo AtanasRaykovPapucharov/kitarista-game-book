@@ -385,7 +385,7 @@ async function saveAudio() {
     })
 
     if (!buffer) {
-      $q.notify({ message: t('composer.noAudio'), color: 'warning', position: 'top' })
+      $q.notify({ message: t('composer.noAudio'), color: 'warning' })
       return
     }
     download(toWav(buffer), `${t('composer.songFile')}.wav`)

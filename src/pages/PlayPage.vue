@@ -20,7 +20,12 @@ import { narrator, readingIndex, speak, setReader, stop as stopNarrator } from '
 import SectionIllustration from 'src/components/game/SectionIllustration.vue'
 import MissionCard from 'src/components/game/MissionCard.vue'
 import MissionResult from 'src/components/game/MissionResult.vue'
-import { SECTION_ILLUSTRATIONS, ILLUSTRATIONS_AT_END } from 'src/story/illustrations'
+import {
+  SECTION_ILLUSTRATIONS,
+  ILLUSTRATIONS_AT_END,
+  SECTION_VIDEOS,
+} from 'src/story/illustrations'
+import SectionVideo from 'src/components/game/SectionVideo.vue'
 import { SECTIONS, sectionNumber } from 'src/story/book'
 import { darkStep, hiddenChoice, meets } from 'src/game/engine'
 import { ensureStory } from 'src/story/content'
@@ -49,6 +54,8 @@ function narration() {
   return out
 }
 const illustration = computed(() => SECTION_ILLUSTRATIONS[key.value] ?? null)
+/* A film takes the picture's place: only one chapter has one. */
+const film = computed(() => (revisiting.value ? null : (SECTION_VIDEOS[key.value] ?? null)))
 const illustrationAtEnd = computed(() => ILLUSTRATIONS_AT_END.includes(key.value))
 
 /* The page itself shows how much of you belongs to the voice: the edges
@@ -176,8 +183,10 @@ onBeforeUnmount(() => {
           </button>
         </p>
 
+        <SectionVideo v-if="film" :key="film" :name="film" />
+
         <SectionIllustration
-          v-if="illustration && !illustrationAtEnd"
+          v-if="illustration && !illustrationAtEnd && !film"
           :key="illustration"
           :name="illustration"
         />

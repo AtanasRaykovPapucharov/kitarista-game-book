@@ -181,7 +181,11 @@ export default defineConfig((ctx) => {
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
     framework: {
-      config: {},
+      config: {
+        // every notice appears at the top, in the middle: on a phone the
+        // bottom of the screen is where the thumb and the system bar are
+        notify: { position: 'top' },
+      },
 
       // iconSet: 'material-icons', // Quasar icon set
       lang: 'bg', // Quasar language pack (switched at runtime by the settings store)

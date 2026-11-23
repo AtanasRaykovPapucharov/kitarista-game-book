@@ -50,7 +50,7 @@ export default {
   fillBottle: {
     title: 'A bottle from the well',
     text: [
-      'You do not look down. This time you know what is there, and that it looks back.',
+      'You do not look down. This time you know what is down there. And that it is looking up.',
       'Instead you take the bottle from your bag, lower it on the string and pull it up full. The water glows faintly, in a colour you cannot name, and the bottle is cool even through the cloth.',
       'You take one sip. It tastes like the air after thunder – and something in your chest unfolds, like a hand that has been clenched into a fist.',
       'The rest you put away. You will need it.',

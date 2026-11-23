@@ -334,14 +334,13 @@ function copyBarNotes(i) {
   )
   const melody = beatsToMelody(lists)
   if (!melody.length) {
-    $q.notify({ message: 'This compás has no staff notes to copy.', position: 'top-left' })
+    $q.notify({ message: 'This compás has no staff notes to copy.' })
     return
   }
   copyNotes(melody)
   $q.notify({
     type: 'positive',
     message: `Copied ${melody.length} notes and rests. Paste them into a note sheet or another compás.`,
-    position: 'top-left',
   })
 }
 
@@ -370,7 +369,6 @@ function pasteMelody(bar, beat = 0) {
   $q.notify({
     type: 'positive',
     message: `Pasted over ${beats.length} beat${beats.length === 1 ? '' : 's'}.`,
-    position: 'top-left',
   })
 }
 
@@ -631,12 +629,11 @@ function importJson(e) {
       replaceSheet(JSON.parse(String(reader.result)))
       selected.value = null
       loopBar.value = null
-      $q.notify({ type: 'positive', message: 'Compás imported', position: 'top-left' })
+      $q.notify({ type: 'positive', message: 'Compás imported' })
     } catch {
       $q.notify({
         type: 'negative',
         message: 'This file is not a compás export. Choose a .json file saved from here.',
-        position: 'top-left',
       })
     }
   }
@@ -675,12 +672,11 @@ function sheetAsText() {
 async function copyAsText() {
   try {
     await navigator.clipboard.writeText(sheetAsText())
-    $q.notify({ type: 'positive', message: 'Copied as text', position: 'top-left' })
+    $q.notify({ type: 'positive', message: 'Copied as text' })
   } catch {
     $q.notify({
       type: 'negative',
       message: 'Clipboard is blocked by the browser. Use Export instead.',
-      position: 'top-left',
     })
   }
 }

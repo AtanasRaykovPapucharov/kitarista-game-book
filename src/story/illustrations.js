@@ -45,3 +45,39 @@ export const SECTION_ILLUSTRATIONS = {
   puppetEnd: 'puppet',
   silenceEnd: 'silence',
 }
+
+/* =====================================================
+   Moving illustrations.
+
+   One chapter has a film instead of a picture: the moment the reader turns
+   and sees the Dark. The file is fetched only when that chapter is open,
+   because the component that shows it lives nowhere else.
+===================================================== */
+
+const films = import.meta.glob('../assets/video/*.mp4', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const posters = import.meta.glob('../assets/video/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+export const SECTION_VIDEO_URLS = Object.fromEntries(
+  Object.entries(films).map(([path, url]) => [path.split('/').pop().replace('.mp4', ''), url]),
+)
+
+export const SECTION_VIDEO_POSTERS = Object.fromEntries(
+  Object.entries(posters).map(([path, url]) => [
+    path.split('/').pop().replace('-poster.webp', ''),
+    url,
+  ]),
+)
+
+/** Which section shows which film. */
+export const SECTION_VIDEOS = {
+  dreamLook: 'deep-space-sound',
+}

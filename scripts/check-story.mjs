@@ -159,7 +159,10 @@ for (const [lang, c] of LANGS) {
 {
   const fs = await import('node:fs')
   const src = fs.readFileSync(new URL('../src/story/illustrations.js', import.meta.url), 'utf8')
-  const block = src.slice(src.indexOf('SECTION_ILLUSTRATIONS'))
+  // only the object itself: anything written after it is none of this check's
+  // business (the films, for one, live further down the same file)
+  const from = src.indexOf('SECTION_ILLUSTRATIONS')
+  const block = src.slice(from, src.indexOf('\n}', from))
   const map = Object.fromEntries(
     [...block.matchAll(/^\s+(\w+): '(\w+)',$/gm)].map((m) => [m[1], m[2]]),
   )

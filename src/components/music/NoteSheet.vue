@@ -446,12 +446,11 @@ function importJson(e) {
         throw new Error('Not a note sheet')
       replaceSheet(raw)
       sheetName.value = raw.name || file.name.replace(/\.json$/i, '') || 'Untitled sheet'
-      $q.notify({ type: 'positive', message: 'Sheet imported', position: 'top-left' })
+      $q.notify({ type: 'positive', message: 'Sheet imported' })
     } catch {
       $q.notify({
         type: 'negative',
         message: 'This file is not a note sheet export. Choose a .json file saved from here.',
-        position: 'top-left',
       })
     }
   }
@@ -489,7 +488,6 @@ async function printSheet() {
     $q.notify({
       type: 'negative',
       message: 'The print window was blocked. Allow pop-ups for this site and try again.',
-      position: 'top-left',
     })
     return
   }
@@ -806,7 +804,6 @@ function copyStaffNotes(i) {
   $q.notify({
     type: 'positive',
     message: `Copied ${staffNumber(i).toLowerCase()}. Paste it here or into a compás.`,
-    position: 'top-left',
   })
 }
 
@@ -815,7 +812,7 @@ function copySelected() {
   if (!sel || !selectedItem.value) return copyStaffNotes(activeStaff.value)
   const notes = addOperState.staves[sel.staff].notes.map((n) => toRaw(n))
   copyNotes([toAbsolute(notes, staffContext(sel.staff))[sel.chordIndex]])
-  $q.notify({ type: 'positive', message: 'Copied the selected note.', position: 'top-left' })
+  $q.notify({ type: 'positive', message: 'Copied the selected note.' })
 }
 
 // copied notes keep their sound: accidentals are added for this staff's key
@@ -827,7 +824,6 @@ onMounted(() => {
     $q.notify({
       type: 'positive',
       message: 'The melody from the Composer has been pasted.',
-      position: 'top',
     })
   })
 })

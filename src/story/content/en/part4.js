@@ -217,7 +217,7 @@ export default {
     text: [
       'Something in you knows you must ask now. Not tomorrow, not after the concert – now.',
       '“Grandpa,” you say, “that old pick. The bone one. May I?”',
-      'Grandpa looks at you from under his brows, for a long time, the way a man looks when he has understood more than he was told. Then he reaches into his waistcoat pocket and takes it out – yellowed like an old map, one corner worn smooth.',
+      'Grandpa looks at you from under his brows, for a long time, the way a man looks who has understood more than he was told. Then he reaches into his waistcoat pocket and takes it out – yellowed like an old map, one corner worn smooth.',
       '“It is a while since I gave it to anyone,” he says. “Look after it. The pick remembers the hands that held it.”',
       'It weighs more than bone should weigh.',
     ],

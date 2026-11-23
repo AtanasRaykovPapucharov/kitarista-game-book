@@ -1332,6 +1332,16 @@ export default {
     streakHelp: 'One missed day does not count. Two in a row end the run.',
     recent: 'You played on {n} of the last {of} days',
   },
+  videos: {
+    listen: 'Hear it',
+    silence: 'Silence it',
+    play: 'Play',
+    pause: 'Pause',
+    'deep-space-sound': {
+      alt: 'A vast whirl of violet light with a dark eye at its centre, turning slowly among the stars.',
+      caption: 'It has no face. It has only this – and it is looking.',
+    },
+  },
   about: {
     title: 'About',
     body: 'Kitarista is built with Quasar, Vue 3, Pinia and vue-i18n. The game-book “While You Listen to the Stars” is based on a story by Atanas Papucharov.',
