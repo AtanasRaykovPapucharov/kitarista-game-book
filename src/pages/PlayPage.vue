@@ -117,6 +117,8 @@ const wayHidden = computed(() => {
 const shownChoices = computed(() =>
   revisiting.value ? (section.value.choices ?? []) : game.choices,
 )
+// a way the reader can see but has not earned: shown, with the reason
+const shownClosed = computed(() => (revisiting.value ? [] : game.closedChoices))
 const hasChallenge = computed(
   () => !!(section.value.test || section.value.roll || section.value.duel || section.value.lesson),
 )
@@ -234,9 +236,10 @@ onBeforeUnmount(() => {
             <q-icon name="visibility_off" size="16px" /> {{ t('darkLadder.hides') }}
           </p>
           <ChoiceList
-            v-if="shownChoices.length"
+            v-if="shownChoices.length || shownClosed.length"
             :section="key"
             :choices="shownChoices"
+            :closed="shownClosed"
             @choose="game.choose"
           />
           <TurnToButton

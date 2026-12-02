@@ -51,6 +51,8 @@ export const useGameStore = defineStore('game', {
     section: (state) => (state.save ? SECTIONS[state.save.section] : null),
     sectionNumber: (state) => (state.save ? sectionNumber(state.save.section) : 0),
     choices: (state) => (state.save ? engine.visibleChoices(state.save) : []),
+    // ways the reader can see but not take yet, with the reason beside them
+    closedChoices: (state) => (state.save ? engine.closedChoices(state.save) : []),
     pendingChallenge: (state) => (state.save ? engine.hasPendingChallenge(state.save) : false),
     canDuelLuck: (state) => (state.save ? engine.canDuelLuck(state.save) : false),
     musicTopics: (state) => (state.save ? engine.musicTopics(state.save) : []),

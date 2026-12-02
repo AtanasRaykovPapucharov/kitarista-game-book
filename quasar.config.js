@@ -73,7 +73,7 @@ export default defineConfig((ctx) => {
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
     // axios is not used anywhere, so it is not booted: 50 KB less to download
-    boot: ['gbh', 'i18n', 'game'],
+    boot: ['gbh', 'i18n', 'game', 'pwa'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],

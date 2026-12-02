@@ -105,6 +105,9 @@ export default {
       own: 'Play your own song',
       voice: 'Let the voice play for you',
     },
+    locked: {
+      own: 'You have nothing of your own to play yet. A song is written before it is played – in the Composer, or whenever the book grants you a verse.',
+    },
   },
 
   cover: {

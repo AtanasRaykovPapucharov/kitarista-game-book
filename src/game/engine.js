@@ -283,6 +283,17 @@ export function visibleChoices(state) {
   return hidden ? open.filter((c) => c.id !== hidden) : open
 }
 
+/**
+ * Ways the reader can see but cannot take, with the reason shown beside them.
+ * Only choices the book marks `showClosed`: everything else stays out of sight,
+ * because a book that lists every door it kept shut tells its own story away.
+ */
+export function closedChoices(state) {
+  const section = SECTIONS[state.section]
+  if (!section.choices || hasPendingChallenge(state)) return []
+  return section.choices.filter((c) => c.showClosed && !meets(state, c.requires))
+}
+
 /* ---------- tests (2d6 against a stat) ---------- */
 /**
  * A test. `bonus` comes from a music move: what was learned in the practice

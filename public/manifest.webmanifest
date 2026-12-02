@@ -1,0 +1,38 @@
+{
+  "name": "Китариста – Докато слушаш звездите",
+  "short_name": "Китариста",
+  "description": "Книга-игра за китара: зарове, избори, уроци и твоя собствена песен.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141731",
+  "theme_color": "#141731",
+  "categories": ["books", "education", "music"],
+  "icons": [
+    {
+      "src": "/icons/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Книгата", "url": "/play" },
+    { "name": "Репетиционна", "url": "/tones" },
+    { "name": "Профил", "url": "/profile" }
+  ]
+}

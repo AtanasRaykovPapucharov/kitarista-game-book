@@ -506,6 +506,33 @@ for (const key of Object.keys(SECTIONS)) {
     )
 }
 
+/* a way the book shows but keeps shut must say why, or the reader is left
+   looking at a crossed-out line with no reason beside it */
+for (const [key, s] of Object.entries(SECTIONS))
+  for (const c of s.choices ?? []) {
+    for (const [lang, content] of [
+      ['bg', bg],
+      ['en', en],
+    ]) {
+      const locked = content.sections[key]?.locked?.[c.id]
+      if (c.showClosed && !locked)
+        problem(
+          `locked-missing:${key}:${c.id}`,
+          `${lang}: "${c.id}" in ${key} is shown when shut but says no reason`,
+        )
+      if (!c.showClosed && locked)
+        note(
+          `locked-idle:${key}:${c.id}`,
+          `${lang}: ${key} has a reason for "${c.id}", but the choice is never shown shut`,
+        )
+    }
+    if (c.showClosed && !c.requires)
+      problem(
+        `locked-open:${key}:${c.id}`,
+        `${key}: "${c.id}" is marked showClosed but has nothing to meet`,
+      )
+  }
+
 /* the same section must not be written twice in two files: the second one
    wins silently and the first disappears from the book */
 for (const lang of ['bg', 'en']) {
@@ -579,10 +606,9 @@ for (const [key, v] of flatBg)
     )
 
 /* ---------- 9. the "вие" edition ---------- */
-const pluralSource = read('src/story/content/bg-plural.js')
-const plural = JSON.parse(
-  pluralSource.slice(pluralSource.indexOf('{'), pluralSource.lastIndexOf('}') + 1),
-)
+// imported, not read as text: the generated file is a module, and whatever a
+// formatter does to its quotes must not be able to break this check
+const plural = (await import('src/story/content/bg-plural.js')).default
 const GRAMMAR = [
   [/(^|[\s„–—(])Ви\s+(?!се|ви|ли|е\b)[а-я]/u, '"Ви" standing as the subject, where "Вие" belongs'],
   [/\bсте\s+[а-я]+(?:ал|ял|ил|ел|ъл)(?![а-я])/u, '"сте" with a singular participle'],

@@ -126,6 +126,14 @@ export default {
         ifFlag: 'mite_saved',
         text: 'Mite waves to you from the window until the car turns the corner. The dog barks after you all the way to the end of the village.',
       },
+      {
+        ifFlag: 'counted_echo',
+        text: 'In the galleries you counted the beats so as not to get lost. Your fingers still keep the time without being asked.',
+      },
+      {
+        ifFlag: 'starglass_way',
+        text: 'The star-glass in your pocket is cold again, and silent. Down there it gave light.',
+      },
       'You drive back to town in the dark. Tomorrow is the night before the concert.',
     ],
   },

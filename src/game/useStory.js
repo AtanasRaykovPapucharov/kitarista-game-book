@@ -66,6 +66,8 @@ export function useStory() {
         .filter((p) => paragraphVisible(p, save))
         .map((p) => fmt(typeof p === 'string' ? p : p.text, save)),
     choiceText: (key, id) => fmt(sectionText(key).choices?.[id] ?? id),
+    // why a way the reader can see is not open to them
+    lockedText: (key, id) => fmt(sectionText(key).locked?.[id] ?? ''),
     outcomeText: (key, id) => fmt(sectionText(key).outcomes?.[id]),
     testText: (key, success) => fmt(sectionText(key)[success ? 'success' : 'failure']),
     itemName: (id) => fmt(content.value.items[id]?.name ?? id),

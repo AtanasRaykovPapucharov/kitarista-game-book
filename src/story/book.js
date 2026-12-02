@@ -16,6 +16,11 @@
      showSong – the reader's song is shown (and can be played) here
      ending   – id from ENDINGS; the adventure stops here
 
+   A choice with `showClosed` is drawn even when its condition is not met:
+   greyed out, with the reason (content.sections[key].locked[id]). Use it only
+   where the reader should learn what they are missing – a silent gap at the
+   climax reads as a book that forgot them.
+
    Conditions (requires):
      item, notItem, flag, notFlag, anyFlag: [],
      statMin / statMax: { stat: n }, counterMin / counterMax: { counter: n }
@@ -741,7 +746,9 @@ export const SECTIONS = {
       { id: 'cover', to: 'cover' },
       { id: 'duet', to: 'duet', requires: { flag: 'belyan_friend' } },
       { id: 'battle', to: 'kristianDuel' },
-      { id: 'own', to: 'ownSong', requires: { counterMin: { song: 2 } } },
+      // one verse of your own is enough for an open mic; the book says so when
+      // it is not there, instead of quietly leaving the way out
+      { id: 'own', to: 'ownSong', requires: { counterMin: { song: 1 } }, showClosed: true },
       { id: 'voice', to: 'voicePlays' },
     ],
   },
@@ -1238,7 +1245,7 @@ export const SECTIONS = {
 
   concert: {
     choices: [
-      { id: 'own', to: 'guitaristEnd', requires: { counterMin: { song: 2 } } },
+      { id: 'own', to: 'guitaristEnd', requires: { counterMin: { song: 1 } }, showClosed: true },
       { id: 'cover', to: 'goodStartEnd' },
     ],
   },

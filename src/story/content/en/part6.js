@@ -107,6 +107,18 @@ export default {
     text: [
       'The night before the concert. You can’t sleep. The voice is stronger than ever – no longer a whisper, but something like a tide rising from within.',
       '“Tomorrow I will play,” it says. “You’ll be the best. You’ll have everything: applause, fame, {friend}. For aeons I waited to hear music. Let me make it. Just open the door for me. Only tonight.”',
+      {
+        ifFlag: 'voice_friend',
+        text: 'You remember the first time it showed you where to put your finger. It felt like a good teacher then.',
+      },
+      {
+        ifFlag: 'voice_scared',
+        text: 'You remember it speaking in your place in the school corridor, too. Belyan went white. So did you.',
+      },
+      {
+        ifFlag: 'voice_played',
+        text: 'And on the little stage at the Star String you opened the door to it once already. People applauded someone who was not you.',
+      },
       'Somewhere at the back of your mind, Grandpa is telling the story of Orpheus. The dark is patient. It always waits for you to turn around.',
     ],
     choices: {
@@ -191,6 +203,18 @@ export default {
     text: [
       'The dark opens – and instead of one face you see four.',
       'One face is a nameless colour and smells of well water. One breathes under the sea. One calls with your mother’s voice. One looks through a window with no city behind it. Some of them you know. Some you are seeing for the first time.',
+      {
+        ifFlag: 'saw_colour',
+        text: 'One of the faces you know from close to: you once leaned over the well, and it rose to meet you.',
+      },
+      {
+        ifFlag: 'colour_weak',
+        text: 'And you remember that same face shrinking and draining back down when it met a song instead of fear.',
+      },
+      {
+        ifFlag: 'saw_beyond',
+        text: 'You once looked closely at the thing behind the window, too. Since then you know it has no bottom.',
+      },
       '“We are not four,” they say with one voice. “We are one. You only met us from four sides, the way a man walks round a mountain and thinks he has seen four mountains.”',
       '“We drank because we were hungry. We breathed because we were alone. We imitated because we did not know how to sing. We watched because no one ever watched us.”',
       'And for the first time you understand: the Dark is not evil. The Dark is vast, lonely and clumsy. Like a child who does not know how to ask.',
@@ -225,6 +249,14 @@ export default {
         ifItem: 'starglass',
         text: 'The star-glass in your pocket rings softly – like a little bell that remembers the way home.',
       },
+      {
+        ifFlag: 'recipe_voice',
+        text: 'The fourth line of the recipe, the one in darker ink, comes to you by itself. You did not think of it.',
+      },
+      {
+        ifFlag: 'listener_remembers',
+        text: '“You are here again,” it says. And for a moment there is something in that enormous voice that resembles gladness.',
+      },
     ],
     choices: {
       fourVoices: 'Speak to all four voices at once',
@@ -257,6 +289,10 @@ export default {
     title: 'The battle in the dream',
     text: [
       'You clash not with fists but with will. The Dark is as strong as the Darkness in you. Everything you gathered on the way – every face, every word, every song you kept – protects you now.',
+      {
+        ifFlag: 'knows_the_interval',
+        text: 'You recognise the interval it strikes with – the same six semitones from the professor’s recording. You know how it sounds. That is not much, but it is not nothing.',
+      },
       'If you lose four rounds, the dark swallows you.',
     ],
   },
@@ -278,11 +314,18 @@ export default {
         ifNotFlag: 'viktoria_comes',
         text: 'You look for {friend}, but ‹she isn’t|he isn’t› there. Maybe that’s how it should be.',
       },
+      {
+        ifFlag: 'listened',
+        text: 'The guest professor watches you the way he watched you in the lecture hall: like a man who has found the one person listening.',
+      },
       'You sit down on the chair. The voice is silent – or it is no longer a voice, just the silence between the notes.',
     ],
     choices: {
       own: 'Play your own song',
       cover: 'Play the song everyone knows',
+    },
+    locked: {
+      own: 'You have no song of your own. Not one verse made it onto paper – and tonight is late to begin.',
     },
   },
 
