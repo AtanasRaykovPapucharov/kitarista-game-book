@@ -33,5 +33,11 @@ jobs:
       - name: Check the story
         run: npm run check-story -- 5000
 
+      # nothing asks for what the book cannot give, and the interface still
+      # agrees with it: no door that can never open, no paragraph that names
+      # something the reader may not be carrying, no count written out by hand
+      - name: Audit the story
+        run: npm run audit-story
+
       - name: Build
         run: npm run build
