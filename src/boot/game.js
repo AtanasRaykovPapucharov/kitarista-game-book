@@ -1,7 +1,7 @@
 import { defineBoot } from '#q-app'
-import { syncGameWithAuth } from 'src/stores/game-store'
+import { syncGameWithReader } from 'src/stores/game-store'
 
-// Load the logged-in user's save before any page renders.
+// Load this browser's save before any page renders.
 export default defineBoot(({ store }) => {
-  syncGameWithAuth(store)
+  syncGameWithReader(store)
 })

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useRouter } from 'vue-router'
 import { useSettingsStore } from '@/stores/settings-store'
-import { useAuthStore } from '@/stores/auth-store'
+import { useReaderStore } from '@/stores/reader-store'
 import { useGameStore } from '@/stores/game-store'
 import { soundOn, toggleSound, volume, setVolume, cues } from '@/game/sound'
 import NarratorControls from '@/components/NarratorControls.vue'
@@ -16,16 +16,10 @@ import logo from '@/assets/logo.webp'
 const { t } = useI18n()
 const $q = useQuasar()
 const settings = useSettingsStore()
-const auth = useAuthStore()
+const reader = useReaderStore()
 const game = useGameStore()
 const router = useRouter()
 const drawerWidth = 300
-
-function logout() {
-  auth.logout()
-  $q.notify({ message: t('auth.loggedOut') })
-  router.push({ name: 'cover' })
-}
 
 const localeOptions = [
   { value: 'en-US', label: 'English' },
@@ -40,7 +34,7 @@ const currentLocaleLabel = computed(
 const playItem = computed(() =>
   game.save && game.save.status === 'playing'
     ? { to: '/play', label: 'nav.continue', icon: 'play_arrow' }
-    : { to: auth.isLoggedIn ? '/hero' : '/login', label: 'nav.start', icon: 'play_arrow' },
+    : { to: reader.known ? '/hero' : '/reader', label: 'nav.start', icon: 'play_arrow' },
 )
 
 const bookItems = [
@@ -103,13 +97,20 @@ function openLeftDrawer() {
 function closeLeftDrawer() {
   leftDrawerOpen.value = false
 }
-</script>
 
-/* A click should not wait for a download. Pointing at a menu item is enough warning: the page's
-code is fetched then, so by the time the finger lands there is nothing left to wait for. Each page
-is warmed once. */ const warmed = new Set() const warm = (to) => { if (warmed.has(to)) return
-warmed.add(to) for (const r of router.resolve(to).matched) { const c = r.components?.default if
-(typeof c === 'function') c() } }
+/* A click should not wait for a download. Pointing at a menu item is enough
+   warning: the page's code is fetched then, so by the time the finger lands
+   there is nothing left to wait for. Each page is warmed once. */
+const warmed = new Set()
+const warm = (to) => {
+  if (warmed.has(to)) return
+  warmed.add(to)
+  for (const r of router.resolve(to).matched) {
+    const c = r.components?.default
+    if (typeof c === 'function') c()
+  }
+}
+</script>
 
 <template>
   <q-layout view="lHh Lpr lFf">
@@ -199,37 +200,20 @@ warmed.add(to) for (const r of router.resolve(to).matched) { const c = r.compone
           </q-list>
         </q-btn-dropdown>
 
-        <q-btn-dropdown
-          v-if="auth.currentUser"
-          flat
-          no-caps
-          :aria-label="t('nav.account')"
-          class="account-btn"
-        >
-          <template #label>
-            <UserAvatar :size="30" alt="" />
-            <span v-if="$q.screen.gt.xs" class="account-name">{{
-              auth.currentUser.displayName
-            }}</span>
-          </template>
-          <q-list>
-            <q-item v-close-popup clickable dense :to="{ name: 'profile' }">
-              <q-item-section>{{ t('nav.profile') }}</q-item-section>
-            </q-item>
-            <q-item v-close-popup clickable dense @click="logout">
-              <q-item-section>{{ t('nav.logout') }}</q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
+        <!-- the reader's own face: it opens their profile, nothing to sign out of -->
         <q-btn
-          v-else
+          v-if="reader.known"
           flat
           no-caps
-          icon="login"
-          :label="$q.screen.gt.xs ? t('nav.login') : undefined"
-          :aria-label="t('nav.login')"
-          :to="{ name: 'login' }"
-        />
+          :aria-label="t('nav.profile')"
+          class="account-btn"
+          :to="{ name: 'profile' }"
+        >
+          <UserAvatar :size="30" alt="" />
+          <span v-if="$q.screen.gt.xs" class="account-name">{{
+            reader.name || t('nav.profile')
+          }}</span>
+        </q-btn>
       </q-toolbar>
     </q-header>
 

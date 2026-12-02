@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useSettingsStore } from 'src/stores/settings-store'
-import { useAuthStore } from 'src/stores/auth-store'
+import { useReaderStore } from 'src/stores/reader-store'
 import { storyContent, storyReady, storyVersion } from 'src/story/content'
 import { applyCast, castFor } from 'src/story/cast'
 import { applyGender } from 'src/story/forms'
@@ -31,19 +31,19 @@ export { applyGender }
 export function useStory() {
   // the settings store owns the app language (vue-i18n runs in legacy mode)
   const settings = useSettingsStore()
-  const auth = useAuthStore()
+  const reader = useReaderStore()
   // storyVersion makes the text recompute when the edition lands (PlayPage asks for it)
   const content = computed(() => {
     storyVersion.value
-    return storyContent(settings.locale, auth.grammar)
+    return storyContent(settings.locale, reader.grammar)
   })
   const ready = computed(() => {
     storyVersion.value
-    return storyReady(settings.locale, auth.grammar)
+    return storyReady(settings.locale, reader.grammar)
   })
-  const gender = computed(() => auth.grammar)
+  const gender = computed(() => reader.grammar)
 
-  const cast = computed(() => castFor(settings.locale, auth.grammar, auth.currentUser?.heroName))
+  const cast = computed(() => castFor(settings.locale, reader.grammar, reader.name))
   const fmt = (text, save) =>
     interpolate(applyCast(applyGender(text ?? '', gender.value), cast.value), save)
   const sectionText = (key) => content.value.sections[key] ?? {}

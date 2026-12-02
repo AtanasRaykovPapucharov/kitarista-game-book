@@ -9,7 +9,7 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from 'src/stores/settings-store'
 import { useQuasar } from 'quasar'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from 'src/stores/auth-store'
+import { useReaderStore } from 'src/stores/reader-store'
 import { useGameStore } from 'src/stores/game-store'
 import { useStory } from 'src/game/useStory'
 import { ENDINGS } from 'src/story/book'
@@ -25,42 +25,33 @@ const { t } = useI18n()
 const settings = useSettingsStore()
 const $q = useQuasar()
 const router = useRouter()
-const auth = useAuthStore()
+const reader = useReaderStore()
 const game = useGameStore()
 const { ending } = useStory()
 
-/* The two names the reader may change: the one they sign in with, and the one
-   the story calls them by. Both are saved only when asked, so a half-typed
-   name never reaches the book. */
-const names = ref({ username: '', heroName: '' })
-const cast = computed(() => castFor(settings.locale, auth.grammar))
+/* The name the story calls the reader by. Saved only when asked, so a
+   half-typed name never reaches the book. Left empty, the hero keeps the
+   name the book gave them. */
+const heroName = ref('')
+const cast = computed(() => castFor(settings.locale, reader.grammar))
 watch(
-  () => auth.currentUser,
-  (u) => {
-    names.value = { username: u?.username ?? '', heroName: u?.heroName ?? '' }
+  () => reader.current,
+  (r) => {
+    heroName.value = r?.name ?? ''
   },
   { immediate: true },
 )
-const namesChanged = computed(
-  () =>
-    names.value.username.trim() !== (auth.currentUser?.username ?? '') ||
-    names.value.heroName.trim() !== (auth.currentUser?.heroName ?? ''),
-)
+const nameChanged = computed(() => heroName.value.trim() !== (reader.current?.name ?? ''))
 
-const resetNames = () => {
-  names.value = {
-    username: auth.currentUser?.username ?? '',
-    heroName: auth.currentUser?.heroName ?? '',
-  }
+const resetName = () => {
+  heroName.value = reader.current?.name ?? ''
 }
 
-function saveNames() {
-  const err =
-    auth.setUsername(names.value.username) || auth.setHeroName(names.value.heroName) || null
+function saveName() {
+  const err = reader.setName(heroName.value)
   $q.notify({
     message: err ? t(err) : t('profile.namesSaved'),
     color: err ? 'negative' : 'positive',
-    position: 'top',
   })
 }
 
@@ -77,7 +68,7 @@ const identity = ref(null)
 const showIdentityErrors = ref(false)
 
 function resetIdentity() {
-  const u = auth.currentUser
+  const u = reader.current
   if (!u) return
   identity.value = {
     gender: u.gender,
@@ -86,10 +77,10 @@ function resetIdentity() {
   }
   showIdentityErrors.value = false
 }
-watch(() => auth.currentUser, resetIdentity, { immediate: true })
+watch(() => reader.current, resetIdentity, { immediate: true })
 
 const identityChanged = computed(() => {
-  const u = auth.currentUser
+  const u = reader.current
   const v = identity.value
   if (!u || !v) return false
   if (v.gender !== u.gender) return true
@@ -98,11 +89,11 @@ const identityChanged = computed(() => {
 
 function saveIdentity() {
   showIdentityErrors.value = true
-  const err = auth.setIdentity(identity.value)
+  const err = reader.setIdentity(identity.value)
   if (err) return
   $q.notify({
     message: t('profile.genderSaved', {
-      form: t(`auth.addressForms.${auth.grammar}`).toLowerCase(),
+      form: t(`auth.addressForms.${reader.grammar}`).toLowerCase(),
     }),
   })
   resetIdentity()
@@ -115,12 +106,12 @@ const builderOpen = ref(false)
 const fileInput = ref(null)
 
 function exportBackup() {
-  const data = game.exportData(auth.currentUser)
+  const data = game.exportData(reader.current)
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `kitarista-${auth.currentUser.username}-${new Date().toISOString().slice(0, 10)}.json`
+  a.download = `kitarista-${new Date().toISOString().slice(0, 10)}.json`
   document.body.appendChild(a)
   a.click()
   a.remove()
@@ -152,8 +143,9 @@ async function importBackup(e) {
     ok: { label: t('profile.importAction'), color: 'primary', noCaps: true, unelevated: true },
   }).onOk(() => {
     const ok = game.importData(data)
-    if (ok && data.user?.gender) auth.setIdentity(data.user)
-    if (ok && data.user?.avatar) auth.setAvatar(data.user.avatar)
+    if (ok && data.user?.gender) reader.setIdentity(data.user)
+    if (ok && data.user?.avatar) reader.setAvatar(data.user.avatar)
+    if (ok && data.user?.name) reader.setName(data.user.name)
     $q.notify({
       message: ok ? t('profile.imported') : t('profile.importFailed'),
       color: ok ? 'positive' : 'negative',
@@ -170,12 +162,6 @@ function removeSong(song) {
   }).onOk(() => game.removeSong(song.id))
 }
 
-function logout() {
-  auth.logout()
-  $q.notify({ message: t('auth.loggedOut') })
-  router.push({ name: 'cover' })
-}
-
 function remove() {
   $q.dialog({
     title: t('profile.deleteTitle'),
@@ -183,14 +169,14 @@ function remove() {
     cancel: { label: t('common.cancel'), flat: true, noCaps: true },
     ok: { label: t('common.delete'), color: 'negative', noCaps: true, unelevated: true },
   }).onOk(() => {
-    auth.deleteAccount()
+    reader.forget()
     router.push({ name: 'cover' })
   })
 }
 </script>
 
 <template>
-  <q-page v-if="auth.currentUser" class="gb gb-profile">
+  <q-page v-if="reader.current" class="gb gb-profile">
     <div class="gb-narrow">
       <div class="gb-profile__head">
         <button
@@ -203,16 +189,15 @@ function remove() {
           <span class="gb-profile__avatar-edit"><q-icon name="edit" size="16px" /></span>
         </button>
         <div>
-          <h1 class="gb-page-title">{{ auth.currentUser.displayName }}</h1>
+          <h1 class="gb-page-title">{{ reader.name || cast.hero }}</h1>
           <button type="button" class="gb-link" @click="builderOpen = true">
             {{ t('avatar.change') }}
           </button>
         </div>
       </div>
       <p class="gb-lead">
-        @{{ auth.currentUser.username }}.
-        <template v-if="auth.currentUser.genderName">{{ auth.currentUser.genderName }}.</template>
-        {{ t('profile.since', { date: date(auth.currentUser.createdAt) }) }}
+        <template v-if="reader.current.genderName">{{ reader.current.genderName }}.</template>
+        {{ t('profile.since', { date: date(reader.current.createdAt) }) }}
       </p>
 
       <dl class="gb-profile__numbers">
@@ -225,16 +210,12 @@ function remove() {
           <dd>{{ game.profile.bestSkill || '–' }}</dd>
         </div>
       </dl>
-      <!-- the two names the reader may change -->
+      <!-- the name the story calls the reader by -->
       <div class="gb-profile__names">
-        <label class="gb-control">
-          <FieldHelp :label="t('auth.username')" :help="t('profile.usernameHelp')" />
-          <input v-model="names.username" type="text" class="gb-input" maxlength="20" />
-        </label>
         <label class="gb-control">
           <FieldHelp :label="t('profile.heroName')" :help="t('profile.heroNameHelp')" />
           <input
-            v-model="names.heroName"
+            v-model="heroName"
             type="text"
             class="gb-input"
             maxlength="20"
@@ -242,11 +223,11 @@ function remove() {
           />
         </label>
       </div>
-      <div v-if="namesChanged" class="gb-profile__actions gb-profile__actions--tight">
-        <button type="button" class="gb-btn gb-btn--primary" @click="saveNames">
+      <div v-if="nameChanged" class="gb-profile__actions gb-profile__actions--tight">
+        <button type="button" class="gb-btn gb-btn--primary" @click="saveName">
           {{ t('common.save') }}
         </button>
-        <button type="button" class="gb-btn" @click="resetNames">{{ t('common.cancel') }}</button>
+        <button type="button" class="gb-btn" @click="resetName">{{ t('common.cancel') }}</button>
       </div>
 
       <GenderFields
@@ -325,7 +306,6 @@ function remove() {
 
       <h2 class="gb-subtitle">{{ t('profile.dangerZone') }}</h2>
       <div class="gb-profile__actions">
-        <button type="button" class="gb-btn" @click="logout">{{ t('profile.logout') }}</button>
         <button type="button" class="gb-btn gb-btn--danger" @click="remove">
           {{ t('profile.deleteAccount') }}
         </button>

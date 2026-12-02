@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ADDRESS_FORMS, GENDER_NAME_MAX, identityError } from 'src/stores/auth-store'
+import { ADDRESS_FORMS, GENDER_NAME_MAX, identityError } from 'src/stores/reader-store'
 
-/* Gender choice used at sign-up and on the profile.
+/* Gender choice, asked once and changeable on the profile.
    "Other" asks for a gender name (shown on the profile) and a
    preferred form of address – the word forms the story uses. */
 

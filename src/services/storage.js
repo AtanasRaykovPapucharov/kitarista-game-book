@@ -7,10 +7,11 @@
 const PREFIX = 'kitarista'
 
 export const KEYS = {
-  users: `${PREFIX}-users`,
-  session: `${PREFIX}-session`,
-  save: (userId) => `${PREFIX}-save:${userId}`,
-  profile: (userId) => `${PREFIX}-profile:${userId}`,
+  // one reader per browser: a name, a form of address and a face. No account,
+  // no password, nothing to sign in to.
+  reader: `${PREFIX}-reader`,
+  save: `${PREFIX}-save`,
+  profile: `${PREFIX}-profile`,
   sound: `${PREFIX}-sound`,
   volume: `${PREFIX}-volume`,
   narrator: `${PREFIX}-narrator`,

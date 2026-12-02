@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
-import { useAuthStore } from 'src/stores/auth-store'
+import { useReaderStore } from 'src/stores/reader-store'
 import { useGameStore } from 'src/stores/game-store'
 import UserAvatar from './UserAvatar.vue'
 import {
@@ -21,7 +21,7 @@ const open = defineModel({ type: Boolean, default: false })
 
 const { t } = useI18n()
 const $q = useQuasar()
-const auth = useAuthStore()
+const reader = useReaderStore()
 
 // the controls, grouped as a person would think of them
 const GROUPS = [
@@ -39,7 +39,7 @@ const image = ref(null) // data URL of an uploaded picture, or null
 const fileInput = ref(null)
 const busy = ref(false)
 
-const seed = computed(() => auth.currentUser?.username ?? 'kitarista')
+const seed = computed(() => reader.current?.id ?? 'kitarista')
 const draft = computed(() =>
   image.value ? { kind: 'image', src: image.value } : { kind: 'built', config: config.value },
 )
@@ -47,7 +47,7 @@ const draft = computed(() =>
 // start from what is saved each time the dialog opens
 watch(open, (isOpen) => {
   if (!isOpen) return
-  const saved = auth.currentUser?.avatar
+  const saved = reader.current?.avatar
   image.value = saved?.kind === 'image' ? saved.src : null
   config.value = sanitizeConfig(saved?.kind === 'built' ? saved.config : null, seed.value)
 })
@@ -131,7 +131,7 @@ async function upload(e) {
 }
 
 function save() {
-  const ok = auth.setAvatar(draft.value)
+  const ok = reader.setAvatar(draft.value)
   $q.notify({
     message: ok ? t('avatar.saved') : t('avatar.badImage'),
     color: ok ? 'positive' : 'negative',

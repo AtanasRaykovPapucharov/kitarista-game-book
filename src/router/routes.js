@@ -12,35 +12,30 @@ const routes = [
       { path: 'creators', name: 'creators', component: () => import('@/pages/CreatorsPage.vue') },
       { path: 'support', name: 'support', component: () => import('@/pages/SupportPage.vue') },
       { path: 'privacy', name: 'privacy', component: () => import('@/pages/PrivacyPage.vue') },
+      // asked once per browser: a name and a form of address, no account
       {
-        path: 'login',
-        name: 'login',
-        component: () => import('@/pages/LoginPage.vue'),
-        meta: { guestOnly: true },
-      },
-      {
-        path: 'register',
-        name: 'register',
-        component: () => import('@/pages/RegisterPage.vue'),
-        meta: { guestOnly: true },
+        path: 'reader',
+        name: 'reader',
+        component: () => import('@/pages/ReaderPage.vue'),
+        meta: { beforeReader: true },
       },
       {
         path: 'hero',
         name: 'hero',
         component: () => import('@/pages/CreateHeroPage.vue'),
-        meta: { requiresAuth: true },
+        meta: { requiresReader: true },
       },
       {
         path: 'play',
         name: 'play',
         component: () => import('@/pages/PlayPage.vue'),
-        meta: { requiresAuth: true },
+        meta: { requiresReader: true },
       },
       {
         path: 'profile',
         name: 'profile',
         component: () => import('@/pages/ProfilePage.vue'),
-        meta: { requiresAuth: true },
+        meta: { requiresReader: true },
       },
 
       /* ---------- the practice room (the original Kitarista tools) ---------- */

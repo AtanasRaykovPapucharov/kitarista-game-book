@@ -31,7 +31,7 @@ import { darkStep, hiddenChoice, meets } from 'src/game/engine'
 import { ensureStory } from 'src/story/content'
 import { ENDINGS, DARKNESS_MAX } from 'src/story/book'
 import { useSettingsStore } from 'src/stores/settings-store'
-import { useAuthStore } from 'src/stores/auth-store'
+import { useReaderStore } from 'src/stores/reader-store'
 import { cues } from 'src/game/sound'
 
 const { t } = useI18n()
@@ -41,7 +41,7 @@ const route = useRoute()
 const game = useGameStore()
 const { ready, title, paragraphs, choiceText } = useStory()
 const settings = useSettingsStore()
-const auth = useAuthStore()
+const reader = useReaderStore()
 
 /* What the narrator reads: the title, the text, then (optionally) the choices. */
 function narration() {
@@ -71,7 +71,7 @@ const pageClass = computed(() => ({
 const readingParagraph = computed(() => readingIndex.value - 1)
 
 // the story text is a separate download; start it as soon as the book opens
-watchEffect(() => ensureStory(settings.locale, auth.grammar))
+watchEffect(() => ensureStory(settings.locale, reader.grammar))
 
 const save = computed(() => game.save)
 

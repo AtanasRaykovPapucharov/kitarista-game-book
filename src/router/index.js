@@ -7,7 +7,7 @@ import {
 } from 'vue-router'
 
 import routes from './routes.js'
-import { useAuthStore } from 'src/stores/auth-store'
+import { useReaderStore } from 'src/stores/reader-store'
 import { unlocked } from 'src/services/access'
 
 /*
@@ -36,7 +36,8 @@ export default defineRouter(({ store }) => {
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
   })
 
-  // Game pages need a profile; login/register make no sense once logged in.
+  // The book needs to know who is reading; once it does, there is nothing
+  // left to ask, so the "who are you" page steps aside.
   Router.beforeEach((to) => {
     // the access gate comes first: nothing is reachable until the code is entered
     if (!unlocked.value) {
@@ -44,11 +45,11 @@ export default defineRouter(({ store }) => {
     }
     if (to.name === 'access') return { name: 'cover' }
 
-    const auth = useAuthStore(store)
-    if (to.meta.requiresAuth && !auth.isLoggedIn) {
-      return { name: 'login', query: { redirect: to.fullPath } }
+    const reader = useReaderStore(store)
+    if (to.meta.requiresReader && !reader.known) {
+      return { name: 'reader', query: { redirect: to.fullPath } }
     }
-    if (to.meta.guestOnly && auth.isLoggedIn) return { name: 'cover' }
+    if (to.meta.beforeReader && reader.known) return { name: 'cover' }
     return true
   })
 

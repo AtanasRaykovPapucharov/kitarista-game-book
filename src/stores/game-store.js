@@ -1,7 +1,7 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { watch } from 'vue'
 import { KEYS, readJson, writeJson, removeKey } from 'src/services/storage'
-import { useAuthStore } from 'src/stores/auth-store'
+import { useReaderStore } from 'src/stores/reader-store'
 import * as engine from 'src/game/engine'
 import { SECTIONS, sectionNumber } from 'src/story/book'
 import { Notify } from 'quasar'
@@ -11,8 +11,8 @@ import { MISSIONS } from 'src/story/missions'
 import { cues } from 'src/game/sound'
 
 /* =====================================================
-   One save slot per user, plus a profile that remembers
-   which endings the user has reached across adventures.
+   One save slot for this browser, plus a profile that remembers
+   which endings the reader has reached across adventures.
    Every action replaces `save` with the engine's result
    and writes it straight to localStorage, so a reload
    never lets the reader re-roll a die.
@@ -39,7 +39,8 @@ const MAX_SONGS = 30
 
 export const useGameStore = defineStore('game', {
   state: () => ({
-    userId: null,
+    // nothing is kept until someone has said who they are
+    ready: false,
     save: null,
     profile: emptyProfile(),
   }),
@@ -59,25 +60,25 @@ export const useGameStore = defineStore('game', {
   },
 
   actions: {
-    /** Loads the save and profile of whoever is logged in. */
-    bindToUser(userId) {
-      this.userId = userId
-      if (!userId) {
+    /** Loads this browser's save and profile, once the reader is known. */
+    bindToReader(known) {
+      this.ready = !!known
+      if (!known) {
         this.save = null
         this.profile = emptyProfile()
         return
       }
-      const save = readJson(KEYS.save(userId), null)
+      const save = readJson(KEYS.save, null)
       this.save = engine.isValidSave(save) ? save : null
-      this.profile = { ...emptyProfile(), ...readJson(KEYS.profile(userId), {}) }
+      this.profile = { ...emptyProfile(), ...readJson(KEYS.profile, {}) }
       this.checkAchievements({ quiet: true })
     },
 
     persist() {
-      if (!this.userId) return
-      if (this.save) writeJson(KEYS.save(this.userId), this.save)
-      else removeKey(KEYS.save(this.userId))
-      writeJson(KEYS.profile(this.userId), this.profile)
+      if (!this.ready) return
+      if (this.save) writeJson(KEYS.save, this.save)
+      else removeKey(KEYS.save)
+      writeJson(KEYS.profile, this.profile)
     },
 
     commit(next) {
@@ -103,7 +104,7 @@ export const useGameStore = defineStore('game', {
 
     /** For things that happen outside the book (practice room, narrator, avatar). */
     award(id) {
-      if (!this.userId || !ACHIEVEMENT_BY_ID[id] || this.profile.achievements?.[id]) return
+      if (!this.ready || !ACHIEVEMENT_BY_ID[id] || this.profile.achievements?.[id]) return
       this.profile.achievements = { ...this.profile.achievements, [id]: new Date().toISOString() }
       this.persist()
       this.announce([id])
@@ -197,7 +198,7 @@ export const useGameStore = defineStore('game', {
 
     /** Something was found in the practice room: a chord, an interval, a scale… */
     noteFound(topic) {
-      if (!this.userId || !topic) return
+      if (!this.ready || !topic) return
       const st = this.statsBase()
       st.practice = { ...st.practice, [topic]: (st.practice[topic] ?? 0) + 1 }
       this.persist()
@@ -205,7 +206,7 @@ export const useGameStore = defineStore('game', {
 
     /** A music move in a duel or a test. */
     musicMove(right) {
-      if (!this.userId) return
+      if (!this.ready) return
       const st = this.statsBase()
       st.moves = {
         right: st.moves.right + (right ? 1 : 0),
@@ -216,7 +217,7 @@ export const useGameStore = defineStore('game', {
 
     /** One exercise finished in "Play with me". */
     coachRun(id, { firstTry = 0, total = 0, seconds = 0 } = {}) {
-      if (!this.userId || !id) return
+      if (!this.ready || !id) return
       const st = this.statsBase()
       const was = st.coach[id] ?? { runs: 0, bestFirstTry: 0, bestSeconds: 0, total }
       st.coach = {
@@ -238,7 +239,7 @@ export const useGameStore = defineStore('game', {
 
     /** An exercise played on the real guitar ("Play with me"). */
     recordRealPlay(id, run) {
-      if (!this.userId || !id) return
+      if (!this.ready || !id) return
       this.profile.realPlayed = {
         ...(this.profile.realPlayed ?? {}),
         [id]: new Date().toISOString(),
@@ -329,20 +330,19 @@ export const useGameStore = defineStore('game', {
       return this.save ? engine.canUseItem(this.save, id) : false
     },
 
-    /** Everything worth keeping, as plain data for a backup file (no password). */
-    exportData(user) {
+    /** Everything worth keeping, as plain data for a backup file. */
+    exportData(reader) {
       return {
         app: 'kitarista',
         version: 1,
         exportedAt: new Date().toISOString(),
-        user: user
+        user: reader
           ? {
-              username: user.username,
-              displayName: user.displayName,
-              gender: user.gender,
-              genderName: user.genderName,
-              address: user.address,
-              avatar: user.avatar,
+              name: reader.name,
+              gender: reader.gender,
+              genderName: reader.genderName,
+              address: reader.address,
+              avatar: reader.avatar,
             }
           : null,
         save: this.save,
@@ -351,7 +351,7 @@ export const useGameStore = defineStore('game', {
     },
 
     /**
-     * Restores a backup into the logged-in profile. Endings and songs are
+     * Restores a backup into this browser's profile. Endings and songs are
      * added to what is already here; a saved adventure replaces the current one.
      * Returns false when the file isn't a Kitarista backup.
      */
@@ -387,13 +387,13 @@ export const useGameStore = defineStore('game', {
   },
 })
 
-/** Keeps the game store pointed at the logged-in user. Call once at startup. */
-export function syncGameWithAuth(pinia) {
-  const auth = useAuthStore(pinia)
+/** Loads the adventure once the reader is known. Call once at startup. */
+export function syncGameWithReader(pinia) {
+  const reader = useReaderStore(pinia)
   const game = useGameStore(pinia)
   watch(
-    () => auth.userId,
-    (id) => game.bindToUser(id),
+    () => reader.known,
+    (known) => game.bindToReader(known),
     { immediate: true },
   )
 }

@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from 'src/stores/auth-store'
+import { useReaderStore } from 'src/stores/reader-store'
 import { useGameStore } from 'src/stores/game-store'
 import { useStory } from 'src/game/useStory'
 import { ENDINGS, SECTION_COUNT } from 'src/story/book'
@@ -15,7 +15,7 @@ const ENDING_COUNT = Object.keys(ENDINGS).length
 const { t, locale } = useI18n()
 const $q = useQuasar()
 const router = useRouter()
-const auth = useAuthStore()
+const reader = useReaderStore()
 const game = useGameStore()
 const { content, pitch } = useStory()
 
@@ -58,7 +58,7 @@ const parts = computed(
       </p>
 
       <div class="gb-cover__actions">
-        <template v-if="auth.isLoggedIn">
+        <template v-if="reader.known">
           <router-link v-if="inProgress" :to="{ name: 'play' }" class="gb-btn gb-btn--primary">
             {{ t('cover.continue', { number: game.sectionNumber }) }}
           </router-link>
@@ -69,18 +69,13 @@ const parts = computed(
             {{ t('cover.start') }}
           </button>
         </template>
-        <template v-else>
-          <router-link :to="{ name: 'login' }" class="gb-btn gb-btn--primary">{{
-            t('cover.login')
-          }}</router-link>
-          <router-link :to="{ name: 'register' }" class="gb-btn">{{
-            t('cover.register')
-          }}</router-link>
-        </template>
+        <router-link v-else :to="{ name: 'reader' }" class="gb-btn gb-btn--primary">{{
+          t('cover.start')
+        }}</router-link>
         <router-link :to="{ name: 'rules' }" class="gb-link">{{ t('nav.rules') }}</router-link>
       </div>
 
-      <p v-if="auth.isLoggedIn" class="gb-cover__status">
+      <p v-if="reader.known" class="gb-cover__status">
         {{ t('cover.endingsFound', { found, total: ENDING_COUNT }) }}
         <template v-if="inProgress">
           <br />{{
