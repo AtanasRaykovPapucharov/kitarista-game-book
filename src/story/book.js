@@ -634,15 +634,16 @@ export const SECTIONS = {
     choices: [
       // knowing what the old pick is for is reason enough to ask for it
       {
-        id: 'feather',
-        to: 'askFeather',
-        requires: { flag: 'second_reading', notItem: 'feather' },
+        id: 'pick',
+        to: 'askPick',
+        requires: { flag: 'second_reading', notItem: 'pick' },
       },
       { id: 'on', to: 'dayEnd' },
     ],
   },
-  askFeather: {
-    effects: [count('people'), give('feather'), flag('asked_feather')],
+  // Grandpa's bone pick, the one the scene is about – not the bird's feather
+  askPick: {
+    effects: [count('people'), give('pick'), flag('asked_pick')],
     next: 'dayEnd',
   },
   whisper: {

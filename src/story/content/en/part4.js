@@ -177,11 +177,11 @@ export default {
   neighborQuiet: {
     title: 'Whispering strings',
     text: [
-      'You put down the pick and touch the strings with your fingertips. The sound turns soft, almost a whisper – so quiet you must lean in to hear it.',
+      'You touch the strings with your fingertips alone. The sound turns soft, almost a whisper – so quiet you must lean in to hear it.',
     ],
     success:
       'You discover that playing quietly is a whole new art. Your fingers grow more sensitive, and the music more personal, like a secret shared only with you.',
-    failure: 'Without the pick everything sounds hollow. You give up for today.',
+    failure: 'Under your fingers everything sounds hollow. You give up for today.',
   },
 
   neighborDoor: {
@@ -212,7 +212,7 @@ export default {
       'Mum appears behind you just in time to hear everything. The guitar goes into the cupboard until evening.',
   },
 
-  askFeather: {
+  askPick: {
     title: 'The pick',
     text: [
       'Something in you knows you must ask now. Not tomorrow, not after the concert – now.',
@@ -232,7 +232,7 @@ export default {
       '“Listen to your ancestors.” Grandpa pats your knee and leaves, and his words stay in the room like a warm, heavy stone.',
     ],
     choices: {
-      feather: 'Ask Grandpa for the old pick',
+      pick: 'Ask Grandpa for the old pick',
       on: 'Head off with the guitar under your arm',
     },
   },

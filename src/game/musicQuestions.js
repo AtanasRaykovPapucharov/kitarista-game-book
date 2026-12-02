@@ -13,8 +13,14 @@ const SCALES = {
   phrygianDominant: { root: 4, pcs: [4, 5, 8, 9, 11, 0, 2] }, // E F G♯ A B C D
 }
 
+/* Topics this file can actually ask about. A mission whose topic is not here
+   (rhythm, reading) must not silently turn into a tuning question: the reader
+   would be asked about something they never unlocked. */
+const ASKABLE = ['chords', 'intervals', 'scales', 'tuning']
+
 export function makeQuestion(topics) {
-  const topic = pick(topics)
+  const askable = (topics ?? []).filter((t) => ASKABLE.includes(t))
+  const topic = askable.length ? pick(askable) : 'tuning'
 
   if (topic === 'chords') {
     const pool = ['C', 'Am', 'G', 'Em', 'D', 'E', 'A', 'Dm']

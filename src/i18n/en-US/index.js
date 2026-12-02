@@ -255,9 +255,9 @@ export default {
     p1: 'This is a game-book: a story in which you decide what the hero does. The text is split into numbered sections that are not read in order. At the end of each section you choose where to go next – “turn to 27” – so every reading is different.',
     p2: 'Before you start, you roll for {hero}’s three qualities: Skill (1 die + 6), Inspiration (2 dice + 12) and Luck (1 die + 6). Starting values are also the maximum you can recover to – unless the book says a quality rises.',
     p3: 'Tests: when the book asks you to test your Skill or Luck, roll two dice. If the total is less than or equal to the quality – success. Every Luck test lowers your Luck by 1, so save it for the moments that matter.',
-    p4: 'Duels: each round you and your opponent roll two dice and add your Skill. The higher attack wins the round – the loser loses 2 points (the opponent Nerve, you Inspiration). After each round you may test your Luck to boost a win or soften a loss. The pick and the metronome give +1 to your attack.',
+    p4: 'Duels: each round you and your opponent roll two dice and add your Skill. The higher attack wins the round – the loser loses 2 points (the opponent Nerve, you Inspiration). After each round you may test your Luck to boost a win or soften a loss. The pick, the metronome and the star-glass each give +1 to your attack.',
     p5: 'Darkness is the fourth quality – how much of you belongs to the voice. It starts at 0 and grows when you let the voice decide for you. High Darkness makes the shadows stronger and closes some doors.',
-    p6: 'Use items from the adventure sheet: pancakes restore 4 Inspiration, the recipe for luck restores all your Luck (once). If your Inspiration drops to 0, the adventure ends. The book has five endings. Try to find them all.',
+    p6: 'Use items from the adventure sheet: pancakes restore 4 Inspiration, the recipe for luck restores all your Luck (once). If your Inspiration drops to 0, the adventure ends. The book has {endings} endings. Try to find them all.',
     p7: 'Your song: each time the book grants you a verse, you write it yourself – choose a mood, a line of lyrics and the chords. At the end you name the song, can play it, and it stays in your profile. In the practice week there is also a guitar lesson book – chords, tuning by ear, intervals and rhythm – with exercises from the practice room.',
     p8: 'Missions: now and then the book gives you a task in the practice room – mark a chord, an interval or a scale in Tones, or tune your guitar with the Tuner. A completed mission gives a reward and unlocks a music move in duels: instead of only rolling the dice, you answer a question about what you learned. Right: +3 to that round’s attack, wrong: −1.',
     p9: '“Play with me”: most missions can also be done on your real guitar. The app shows the note and where it is on the neck, listens through the microphone and moves on as soon as it hears it. The sound is analysed only in your browser – nothing is recorded.',
@@ -756,7 +756,7 @@ export default {
       },
       all_missions: {
         title: 'Practice-room pupil',
-        desc: 'Complete all seven missions from the book.',
+        desc: 'Complete {missions} of the book’s missions.',
       },
       real_guitar: {
         title: 'On a real guitar',
@@ -764,7 +764,7 @@ export default {
       },
       real_all: {
         title: 'The teacher heard you',
-        desc: 'Play all six exercises from “Play with me”.',
+        desc: 'Play all {exercises} exercises from “Play with me”.',
       },
       window_keeper: {
         title: 'Keeper of the window',
@@ -785,7 +785,7 @@ export default {
       },
       ending_light: { title: 'The Dark Shines', desc: 'Reach the brightest ending.' },
       ending_puppet: { title: 'Puppet', desc: 'Let the voice play instead of you.' },
-      all_endings: { title: 'Every path', desc: 'Find all five endings.' },
+      all_endings: { title: 'Every path', desc: 'Find all {endings} endings.' },
       tone_chord: {
         title: 'What are you playing?',
         desc: 'In Tones, mark notes that make a chord.',

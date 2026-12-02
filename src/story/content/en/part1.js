@@ -16,7 +16,7 @@ export default {
   eve: {
     title: 'The night before the birthday',
     text: [
-      '{hero}, [you are|you are] one of those [boys|girls|kids] who seem as if they will never grow up. And yet anyone perceptive enough notices a hidden wisdom in you, as though someone much older looks out from behind your eyes. Maybe an old soul lives in your body.',
+      '{hero}, you are one of those [boys|girls|kids] who seem as if they will never grow up. And yet anyone perceptive enough notices a hidden wisdom in you, as though someone much older looks out from behind your eyes. Maybe an old soul lives in your body.',
       'You lie in bed, drifting off, impatient for tomorrow. Tomorrow is your birthday. All the relatives will gather and you know it: at last you will have your own guitar. You have no friend. The guitar will be your friend. Your comfort when you are alone.',
       'The music is in your heart. You feel it in your belly – bubbling, waiting to be born. Sometimes it seems not entirely yours: as though it comes from very far away, looking for someone to sound through.',
       'Outside, the stars burn unusually bright, as if they have drawn close to the window to peer in. From the living room comes the rustle of wrapping paper.',

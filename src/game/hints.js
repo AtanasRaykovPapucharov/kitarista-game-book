@@ -4,6 +4,7 @@
    pointing the way without giving the story away.
 ===================================================== */
 import { topicsOf } from 'src/story/missions'
+import { ENDINGS } from 'src/story/book'
 
 const HINTS = [
   { id: 'darkness', when: (s) => (s.stats?.darkness ?? 0) >= 5 },
@@ -17,7 +18,8 @@ const HINTS = [
 ]
 
 export function hintsFor(save, max = 3) {
-  if (!save || save.endingId === 'light') return []
+  // nothing to point at after a brightest ending – "Кръгът" is one of those too
+  if (!save || ENDINGS[save.endingId]?.tone === 'best') return []
   return HINTS.filter((h) => h.when(save))
     .slice(0, max)
     .map((h) => h.id)

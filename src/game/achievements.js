@@ -7,8 +7,13 @@
    `secret` ones hide their description until unlocked.
 ===================================================== */
 
+import { ENDINGS } from 'src/story/book'
+
 const flag = (save, name) => !!save?.flags?.[name]
 const verses = (save) => save?.song?.verses?.length ?? 0
+// counted, never written out: a new ending must not quietly leave this behind
+const ENDING_COUNT = Object.keys(ENDINGS).length
+export const MISSIONS_FOR_PUPIL = 8
 
 export const ACHIEVEMENT_GROUPS = ['path', 'song', 'story', 'practice']
 
@@ -91,7 +96,7 @@ export const ACHIEVEMENTS = [
     id: 'all_endings',
     group: 'story',
     icon: 'workspace_premium',
-    rule: (s, p) => Object.keys(p?.endings ?? {}).length >= 5,
+    rule: (s, p) => Object.keys(p?.endings ?? {}).length >= ENDING_COUNT,
   },
 
   // ---------- the practice room and the app ----------
@@ -114,7 +119,8 @@ export const ACHIEVEMENTS = [
     id: 'all_missions',
     group: 'practice',
     icon: 'military_tech',
-    rule: (s) => Object.values(s?.missions ?? {}).filter((m) => m === 'done').length >= 8,
+    rule: (s) =>
+      Object.values(s?.missions ?? {}).filter((m) => m === 'done').length >= MISSIONS_FOR_PUPIL,
   },
   { id: 'listener', group: 'practice', icon: 'record_voice_over', event: true },
   { id: 'new_face', group: 'practice', icon: 'face', event: true },

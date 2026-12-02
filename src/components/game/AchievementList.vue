@@ -6,7 +6,9 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from 'src/stores/settings-store'
 import { useGameStore } from 'src/stores/game-store'
-import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS } from 'src/game/achievements'
+import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, MISSIONS_FOR_PUPIL } from 'src/game/achievements'
+import { ENDINGS } from 'src/story/book'
+import { EXERCISE_IDS } from 'src/story/exercises'
 
 /* The guitar achievements, grouped: unlocked ones with their date,
    locked ones with what to do – except secret ones, which stay hidden. */
@@ -21,8 +23,15 @@ const groups = computed(() =>
   ACHIEVEMENT_GROUPS.map((g) => ({ key: g, items: ACHIEVEMENTS.filter((a) => a.group === g) })),
 )
 const date = (iso) => new Date(iso).toLocaleDateString(DATE_TAG[settings.locale] ?? settings.locale)
-// names for texts that mention the protagonist or the friend
+// names for texts that mention the protagonist or the friend, plus the counts
+// the book itself knows, so a description can never fall behind the book
 const names = useCast()
+const textVars = computed(() => ({
+  ...names.value,
+  endings: Object.keys(ENDINGS).length,
+  missions: MISSIONS_FOR_PUPIL,
+  exercises: EXERCISE_IDS.length,
+}))
 </script>
 
 <template>
@@ -64,7 +73,7 @@ const names = useCast()
               {{
                 a.secret && !have[a.id]
                   ? t('achievements.secretHint')
-                  : t(`achievements.list.${a.id}.desc`, names)
+                  : t(`achievements.list.${a.id}.desc`, textVars)
               }}
             </span>
             <span v-if="have[a.id]" class="achievement__date">

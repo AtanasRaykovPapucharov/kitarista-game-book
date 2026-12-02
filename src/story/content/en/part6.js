@@ -161,7 +161,11 @@ export default {
     title: 'In its own tongue',
     text: [
       'The Dark sings. The same melody that has followed you since the night before your birthday – and for the first time you hear it not as fear but as music.',
-      'A half step up, then a leap, then down again, slowly, like feet on an old stone stair. You know that stair. The old songs of the Balkans walk it, and the lament of flamenco, and whatever old Tsanko played in his attic room. Only now it is enormous, and the sky is singing it.',
+      'A half step up, then a leap, then down again, slowly, like feet on an old stone stair. You know that stair. The old songs of the Balkans walk it, and the lament of flamenco. Only now it is enormous, and the sky is singing it.',
+      {
+        ifNotFlag: 'zann_missed',
+        text: 'Whatever old Tsanko played in his attic room walked the same steps.',
+      },
       'You lift the guitar and answer. The same steps, the same stair. Not to fight. To say: I hear you.',
       'The Dark falls silent. In the quiet that follows there is no threat. There is something else – like the breath of someone who has talked to himself for a long time and suddenly realises somebody was listening.',
       '“No one has ever answered me,” it says. And it sounds less enormous.',
@@ -186,7 +190,7 @@ export default {
     title: 'A conversation of four voices',
     text: [
       'The dark opens – and instead of one face you see four.',
-      'The nameless Colour from the well. The Old One who breathed under the sea. The Echo that called with your mother’s voice. And the thing behind old Tsanko’s window, beyond the wall where there is no city.',
+      'One face is a nameless colour and smells of well water. One breathes under the sea. One calls with your mother’s voice. One looks through a window with no city behind it. Some of them you know. Some you are seeing for the first time.',
       '“We are not four,” they say with one voice. “We are one. You only met us from four sides, the way a man walks round a mountain and thinks he has seen four mountains.”',
       '“We drank because we were hungry. We breathed because we were alone. We imitated because we did not know how to sing. We watched because no one ever watched us.”',
       'And for the first time you understand: the Dark is not evil. The Dark is vast, lonely and clumsy. Like a child who does not know how to ask.',
@@ -252,7 +256,7 @@ export default {
   darkDuel: {
     title: 'The battle in the dream',
     text: [
-      'You clash not with fists but with will. The Dark is as strong as the Darkness in you. Everything you gathered on the way – the feather, the professor’s words, your mother’s voice, the songs of your ancestors – protects you now.',
+      'You clash not with fists but with will. The Dark is as strong as the Darkness in you. Everything you gathered on the way – every face, every word, every song you kept – protects you now.',
       'If you lose four rounds, the dark swallows you.',
     ],
   },
