@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { useSettingsStore } from '@/stores/settings-store'
 import { useReaderStore } from '@/stores/reader-store'
 import { useGameStore } from '@/stores/game-store'
+import { gameBookHub } from '@/config/links'
 import { soundOn, toggleSound, volume, setVolume, cues } from '@/game/sound'
 import NarratorControls from '@/components/NarratorControls.vue'
 import UserAvatar from '@/components/avatar/UserAvatar.vue'
@@ -37,10 +38,12 @@ const playItem = computed(() =>
     : { to: reader.known ? '/hero' : '/reader', label: 'nav.start', icon: 'play_arrow' },
 )
 
+// the profile is not here: the reader's own face in the header opens it, and
+// one way in is clearer than two
 const bookItems = [
   { to: '/', label: 'nav.book', icon: 'auto_stories' },
   { to: '/rules', label: 'nav.rules', icon: 'casino' },
-  { to: '/profile', label: 'nav.profile', icon: 'person' },
+  { to: '/author', label: 'nav.author', icon: 'history_edu' },
 ]
 
 const navItems = [
@@ -62,17 +65,25 @@ const navItems = [
   // { to: '/about', label: 'nav.about', icon: 'info' },
 ]
 
+/* The bottom of the menu – the credits, the privacy note, the thank-you page
+   and the other books of the series – is kept out of the way for now. The
+   pages are still there and still open from a link; only the menu is quiet.
+   Set this to true to bring the whole bottom back. */
+const SHOW_FOOTER_LINKS = false
+
 /* Books from the same series. They are other sites, so they open in a new
    tab and the reader's adventure here is not lost. */
-const seriesItems = [
-  { href: 'https://scischool.vercel.app/', label: 'nav.atlas', icon: 'auto_stories' },
-]
+const seriesItems = SHOW_FOOTER_LINKS
+  ? [{ href: 'https://scischool.vercel.app/', label: 'nav.atlas', icon: 'auto_stories' }]
+  : []
 
-const footerItems = [
-  { to: '/creators', label: 'nav.creators', icon: 'groups' },
-  { to: '/privacy', label: 'nav.privacy', icon: 'shield' },
-  { to: '/support', label: 'nav.support', icon: 'favorite' },
-]
+const footerItems = SHOW_FOOTER_LINKS
+  ? [
+      { to: '/creators', label: 'nav.creators', icon: 'groups' },
+      { to: '/privacy', label: 'nav.privacy', icon: 'shield' },
+      { to: '/support', label: 'nav.support', icon: 'favorite' },
+    ]
+  : []
 
 const volumePercent = computed(() => Math.round(volume.value * 100))
 const volumeIcon = computed(() => {
@@ -295,7 +306,7 @@ const warm = (to) => {
           </q-item>
 
           <!-- the other books: they live elsewhere, so they open in a new tab -->
-          <q-item-label header class="drawer-group drawer-group--series">
+          <q-item-label v-if="seriesItems.length" header class="drawer-group drawer-group--series">
             {{ t('nav.series') }}
           </q-item-label>
           <q-item
@@ -311,6 +322,17 @@ const warm = (to) => {
               <q-icon :name="item.icon" />
             </q-item-section>
             <q-item-section>{{ t(item.label) }}</q-item-section>
+            <q-item-section side>
+              <q-icon name="open_in_new" size="15px" />
+            </q-item-section>
+          </q-item>
+
+          <!-- always last: the rest of the series, on a site of its own -->
+          <q-item clickable tag="a" :href="gameBookHub" target="_blank" rel="noopener noreferrer">
+            <q-item-section avatar>
+              <q-icon name="auto_stories" />
+            </q-item-section>
+            <q-item-section>{{ t('author.moreBooks') }}</q-item-section>
             <q-item-section side>
               <q-icon name="open_in_new" size="15px" />
             </q-item-section>

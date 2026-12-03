@@ -9,6 +9,7 @@ const routes = [
       /* ---------- the game-book ---------- */
       { path: '', name: 'cover', component: () => import('@/pages/CoverPage.vue') },
       { path: 'rules', name: 'rules', component: () => import('@/pages/RulesPage.vue') },
+      { path: 'author', name: 'author', component: () => import('@/pages/AuthorPage.vue') },
       { path: 'creators', name: 'creators', component: () => import('@/pages/CreatorsPage.vue') },
       { path: 'support', name: 'support', component: () => import('@/pages/SupportPage.vue') },
       { path: 'privacy', name: 'privacy', component: () => import('@/pages/PrivacyPage.vue') },

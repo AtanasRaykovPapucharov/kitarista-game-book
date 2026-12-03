@@ -25,6 +25,8 @@ const emptyProfile = () => ({
   songs: [],
   achievements: {},
   realPlayed: {}, // exercises played on the real guitar – a skill, kept across adventures
+  // which things the book has already explained once; see game/firstTimes.js
+  seen: {},
   /* What the reader has actually done, for their own eyes only (Profile).
      Nothing leaves the device; it is here to show progress, not to grade. */
   stats: {
@@ -53,6 +55,7 @@ export const useGameStore = defineStore('game', {
     choices: (state) => (state.save ? engine.visibleChoices(state.save) : []),
     // ways the reader can see but not take yet, with the reason beside them
     closedChoices: (state) => (state.save ? engine.closedChoices(state.save) : []),
+    seen: (state) => state.profile.seen ?? {},
     pendingChallenge: (state) => (state.save ? engine.hasPendingChallenge(state.save) : false),
     canDuelLuck: (state) => (state.save ? engine.canDuelLuck(state.save) : false),
     musicTopics: (state) => (state.save ? engine.musicTopics(state.save) : []),
@@ -94,6 +97,19 @@ export const useGameStore = defineStore('game', {
     /* ---------- achievements ---------- */
 
     /** Unlocks whatever the current save and profile have earned. */
+    /** The book has explained this one; it will not explain it again. */
+    markSeen(id) {
+      if (!this.ready || !id || this.profile.seen?.[id]) return
+      this.profile.seen = { ...(this.profile.seen ?? {}), [id]: true }
+      this.persist()
+    },
+
+    /** Explain everything from the beginning again, as if the book were new. */
+    forgetExplanations() {
+      this.profile.seen = {}
+      this.persist()
+    },
+
     checkAchievements({ quiet = false } = {}) {
       const earned = newlyEarned(this.save, this.profile)
       if (!earned.length) return

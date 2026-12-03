@@ -32,6 +32,7 @@ export default {
     soundOn: 'Turn sound on',
     soundOff: 'Turn sound off',
     volume: 'Volume',
+    author: 'About the author',
     creators: 'About the creators',
     support: 'Support me',
     privacy: 'Privacy',
@@ -124,6 +125,60 @@ export default {
     inspiration: 'Your strength. If it reaches 0, the guitar falls silent and the adventure ends.',
     luck: 'Helps in tight spots, but every attempt lowers it by 1.',
     darkness: 'How much of you belongs to the voice. High Darkness makes the shadows stronger.',
+    song: 'The verses you wrote yourself. At the end you play exactly those in front of people.',
+    items: 'Whatever you find on the way. Some help in a duel, others open doors later on.',
+    trail:
+      'The chapters you have been through. Touch a number to remind yourself what happened there.',
+  },
+  /* Each of these is shown once, beside the thing it is about. Write them
+     the way you would explain to a child sitting next to you: short, no
+     jargon, and never giving away what happens next in the story. */
+  firstTime: {
+    ok: 'Got it',
+    sheet: {
+      title: 'This is your sheet',
+      text: 'On the right (on a phone, behind the button at the bottom) are your strengths. Skill is how well you play, Inspiration is what keeps you going, Luck helps in a tight corner. The big number at the top is the chapter – as in any book where you choose the way.',
+    },
+    choice: {
+      title: 'The way is yours to choose',
+      text: 'Each line is a different path, and the number beside it is the chapter you will land in. There is no wrong choice – only different stories. The book keeps your path on the sheet.',
+    },
+    test: {
+      title: 'A test',
+      text: 'The book rolls two dice and adds them up against your strength. Roll under it and you succeed. That is why higher numbers on the sheet are better – though even the weakest hero can get lucky.',
+    },
+    roll: {
+      title: 'Pure chance',
+      text: 'Nothing is being tested here – the dice are simply thrown and the book goes where they point. Whatever happens, the story carries on.',
+    },
+    lesson: {
+      title: 'A lesson',
+      text: 'Now you really play. Get it right and your Skill grows. Get it wrong and nothing terrible happens – the story moves on and there will be other chances.',
+    },
+    duel: {
+      title: 'A duel',
+      text: 'A phrase from him, a phrase from you. Each round you both roll dice and add your Skill; the higher one wins the round. Items on your sheet help, and knowing the answer to the music question gives you the edge.',
+    },
+    item: {
+      title: 'Something in your pocket',
+      text: 'What you find goes onto your sheet, under “Items”. Some help in a duel, others open doors later in the story. Don’t spend them lightly.',
+    },
+    mission: {
+      title: 'A mission from the book',
+      text: 'The book is sending you to the Practice Room – that is the menu on the left. There you play for real and come back with what you learned. The mission waits as long as it takes; nobody is hurrying you.',
+    },
+    song: {
+      title: 'Your own song',
+      text: 'Now you write a verse of your own. This is not decoration: at the end the book asks what you will play in front of people, and you play exactly what you wrote. Songs are kept in your Profile.',
+    },
+    darkness: {
+      title: 'The Dark grew',
+      text: 'The Dark grows whenever you take the easy way – someone else’s help instead of your own. The higher it climbs, the stronger the thing you will face at the end. It can fall again, too.',
+    },
+    inspiration: {
+      title: 'Inspiration is falling',
+      text: 'Inspiration is what keeps you going. Reach zero and the guitar falls silent and the adventure ends. Food, rest and good company bring it back.',
+    },
   },
   play: {
     loadingText: 'Opening the book…',
@@ -238,8 +293,31 @@ export default {
     p7: 'Your song: each time the book grants you a verse, you write it yourself – choose a mood, a line of lyrics and the chords. At the end you name the song, can play it, and it stays in your profile. In the practice week there is also a guitar lesson book – chords, tuning by ear, intervals and rhythm – with exercises from the practice room.',
     p8: 'Missions: now and then the book gives you a task in the practice room – mark a chord, an interval or a scale in Tones, or tune your guitar with the Tuner. A completed mission gives a reward and unlocks a music move in duels: instead of only rolling the dice, you answer a question about what you learned. Right: +3 to that round’s attack, wrong: −1.',
     p9: '“Play with me”: most missions can also be done on your real guitar. The app shows the note and where it is on the neck, listens through the microphone and moves on as soon as it hears it. The sound is analysed only in your browser – nothing is recorded.',
+    explainAgain: 'The book explains each thing once, the first time you meet it.',
+    explainAgainAction: 'Explain everything again',
+    explainAgainDone: 'Done. The book will explain it all again.',
     source:
       'Game-books took off in the early 1980s with the Fighting Fantasy series by Steve Jackson and Ian Livingstone, and reached Bulgaria in the 1990s. The rules here follow their model.',
+  },
+  author: {
+    title: 'About the author',
+    name: 'Atanas Papucharov',
+    crafts: {
+      physics: 'engineer-physicist',
+      guitar: 'guitarist',
+      composer: 'composer',
+      writer: 'writer',
+      it: 'IT engineer',
+      teacher: 'maths teacher',
+      chess: 'chess player',
+    },
+    story:
+      'The game-book you are reading comes from a story of his – “While You Listen to the Stars”. The child, the voice from the depths of space and the recipe for luck all come from there; the dice and the choices were added so that you can decide where the story goes.',
+    loves: 'He loves making things.',
+    readStory: 'Read the story “While You Listen to the Stars”',
+    moreBooks: 'More game-books',
+    supportLead:
+      'Kitarista is free and has no ads. If you enjoyed the book or the practice room, you can support work on new chapters and tools.',
   },
   creators: {
     readStory: 'Read the story “While You Listen to the Stars”',

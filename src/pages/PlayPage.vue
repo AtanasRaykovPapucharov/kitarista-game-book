@@ -9,6 +9,7 @@ import TestPanel from 'src/components/game/TestPanel.vue'
 import RollPanel from 'src/components/game/RollPanel.vue'
 import DuelPanel from 'src/components/game/DuelPanel.vue'
 import ChoiceList from 'src/components/game/ChoiceList.vue'
+import FirstTime from 'src/components/game/FirstTime.vue'
 import TurnToButton from 'src/components/game/TurnToButton.vue'
 import StatChanges from 'src/components/game/StatChanges.vue'
 import AdventureSheet from 'src/components/game/AdventureSheet.vue'
@@ -214,6 +215,13 @@ onBeforeUnmount(() => {
         />
 
         <div :inert="revisiting ? true : undefined" :class="{ 'gb-readonly': revisiting }">
+          <!-- the book explaining itself, once, beside the thing it is about -->
+          <FirstTime
+            v-if="!revisiting"
+            :song-pending="game.songPending"
+            :choices="shownChoices.length"
+          />
+
           <TestPanel v-if="section.test && !revisiting" :test="section.test" />
           <RollPanel v-else-if="section.roll && !revisiting" :roll="section.roll" />
           <DuelPanel v-else-if="section.duel && !revisiting" />

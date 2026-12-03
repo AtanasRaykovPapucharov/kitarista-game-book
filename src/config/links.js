@@ -8,6 +8,9 @@
 
 const clean = (v) => (typeof v === 'string' ? v.trim() : '')
 
+// the other game-books of the series, on a site of their own
+export const gameBookHub = 'https://game-book-hub.vercel.app'
+
 export const creator = {
   name: clean(import.meta.env.QCLI_CREATOR_NAME),
   github: clean(import.meta.env.QCLI_CREATOR_GITHUB),

@@ -8,6 +8,7 @@ import { ITEMS } from 'src/story/items'
 import { DARKNESS_MAX, sectionNumber } from 'src/story/book'
 import { cues } from 'src/game/sound'
 import UserAvatar from 'src/components/avatar/UserAvatar.vue'
+import FieldHelp from 'src/components/music/FieldHelp.vue'
 import { MISSIONS } from 'src/story/missions'
 import { useStory as useSongText } from 'src/game/useStory'
 
@@ -111,20 +112,19 @@ function abandon() {
       <div class="sheet__body">
         <section class="sheet__block">
           <dl class="sheet__stats">
-            <div
-              v-for="stat in ['skill', 'inspiration', 'luck']"
-              :key="stat"
-              class="sheet__stat"
-              :title="t(`statsHelp.${stat}`)"
-            >
-              <dt>{{ t(`stats.${stat}`) }}</dt>
+            <div v-for="stat in ['skill', 'inspiration', 'luck']" :key="stat" class="sheet__stat">
+              <dt>
+                <FieldHelp :label="t(`stats.${stat}`)" :help="t(`statsHelp.${stat}`)" />
+              </dt>
               <dd>
                 <strong>{{ save.stats[stat] }}</strong>
                 <span class="sheet__of">/ {{ save.initial[stat] }}</span>
               </dd>
             </div>
-            <div class="sheet__stat sheet__stat--dark" :title="t('statsHelp.darkness')">
-              <dt>{{ t('stats.darkness') }}</dt>
+            <div class="sheet__stat sheet__stat--dark">
+              <dt>
+                <FieldHelp :label="t('stats.darkness')" :help="t('statsHelp.darkness')" />
+              </dt>
               <dd class="sheet__dark" :aria-label="`${save.stats.darkness} / ${DARKNESS_MAX}`">
                 <span
                   v-for="n in DARKNESS_MAX"
@@ -135,7 +135,9 @@ function abandon() {
               </dd>
             </div>
             <div class="sheet__stat">
-              <dt>{{ t('stats.song') }}</dt>
+              <dt>
+                <FieldHelp :label="t('stats.song')" :help="t('statsHelp.song')" />
+              </dt>
               <dd>{{ t('stats.songVerses', song) }}</dd>
             </div>
           </dl>
@@ -158,7 +160,9 @@ function abandon() {
         </section>
 
         <section class="sheet__block">
-          <h3 class="sheet__sub sheet__sub--first">{{ t('play.items') }}</h3>
+          <h3 class="sheet__sub sheet__sub--first">
+            <FieldHelp :label="t('play.items')" :help="t('statsHelp.items')" />
+          </h3>
           <p v-if="!items.length" class="sheet__empty">{{ t('play.noItems') }}</p>
           <ul v-else class="sheet__items">
             <li v-for="item in items" :key="item.id" class="sheet__item">
@@ -183,7 +187,9 @@ function abandon() {
         </section>
 
         <section class="sheet__block">
-          <h3 class="sheet__sub sheet__sub--first">{{ t('play.trail') }}</h3>
+          <h3 class="sheet__sub sheet__sub--first">
+            <FieldHelp :label="t('play.trail')" :help="t('statsHelp.trail')" />
+          </h3>
           <p class="sheet__trail">
             <template v-for="(step, i) in trail" :key="i">
               <span v-if="step.now" class="sheet__trail-now" :title="t('play.youAreHere')">{{

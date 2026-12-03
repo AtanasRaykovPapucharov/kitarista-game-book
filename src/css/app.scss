@@ -394,6 +394,24 @@ a.q-btn:focus-visible,
   color: var(--gb-muted);
 }
 
+/* a button that reads as a link: for a small action inside a sentence,
+   where a real button would shout louder than the sentence it sits in */
+.gb-linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--q-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.gb-linkish:hover,
+.gb-linkish:focus-visible {
+  color: var(--gb-text);
+}
+
 .gb-error {
   margin: 0;
   color: var(--gb-bad);
