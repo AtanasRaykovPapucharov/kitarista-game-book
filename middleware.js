@@ -9,6 +9,9 @@
 //   HUB_URL            – адресът на хъба, напр. https://game-book-hub.vercel.app
 //   BOOK_TOKEN_SECRET  – същата стойност като в Supabase secrets
 //   GBH_GUARD_DISABLED – (по желание) "true" за Preview deployments
+//   BOOK_PUBLIC_URL    – (когато книгата се отваря като път на хъба) публичният ѝ адрес,
+//                        напр. https://game-book-hub.vercel.app/theledger – тогава пренасочванията
+//                        и бисквитката са под този път, а не на служебния домейн на книгата
 //
 // Как работи:
 //   1. Хъбът праща потребителя към  https://книга/?gbh_token=<JWT, 2 мин>
@@ -58,6 +61,10 @@ export default async function middleware(request) {
   }
   const secret = new TextEncoder().encode(rawSecret)
   const url = new URL(request.url)
+  // книгата под път на хъба (rewrite): тук пристига вече без префикса (/theledger/x → /x)
+  const pub = (process.env.BOOK_PUBLIC_URL || '').replace(/\/+$/, '')
+  const cookiePath = pub ? new URL(pub).pathname || '/' : '/'
+  const publicUrl = (u) => (pub ? `${pub}${u.pathname}${u.search}` : u.toString())
 
   // 1) Идваме от хъба с краткотраен токен
   const handoff = url.searchParams.get('gbh_token')
@@ -86,13 +93,25 @@ export default async function middleware(request) {
       return new Response(null, {
         status: 302,
         headers: {
-          Location: url.toString(),
-          'Set-Cookie': `${COOKIE}=${session}; Path=/; Max-Age=${exp - now}; HttpOnly; Secure; SameSite=Lax`,
+          Location: publicUrl(url),
+          // под пътя на книгата – иначе трите книги на един домейн си презаписват бисквитката
+          'Set-Cookie': `${COOKIE}=${session}; Path=${cookiePath}; Max-Age=${exp - now}; HttpOnly; Secure; SameSite=Lax`,
           'Cache-Control': 'no-store',
         },
       })
-    } catch {
-      // Невалиден/изтекъл токен – обратно в библиотеката (без цикъл)
+    } catch (e) {
+      // Невалиден/изтекъл токен – обратно в библиотеката (без цикъл).
+      // Причината се вижда във Vercel → проекта на книгата → Logs, търси „[book-guard]“.
+      const code = e?.code || ''
+      const why =
+        code === 'ERR_JWS_SIGNATURE_VERIFICATION_FAILED'
+          ? 'secret mismatch – BOOK_TOKEN_SECRET differs from the one in Supabase secrets'
+          : code === 'ERR_JWT_CLAIM_VALIDATION_FAILED' && e?.claim === 'aud'
+            ? `wrong BOOK_SLUG – this book is "${slug}", the hub signed the token for another slug`
+            : code === 'ERR_JWT_EXPIRED'
+              ? 'token expired – more than 2 minutes between the hub and the book'
+              : `${code || e?.name || 'error'}: ${e?.message || e}`
+      console.warn(`[book-guard] gbh_token rejected (${slug}): ${why}`)
       return Response.redirect(
         `${hub}/library?error=book_access&book=${encodeURIComponent(slug)}`,
         302,

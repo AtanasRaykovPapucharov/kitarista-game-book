@@ -125,7 +125,7 @@ export default defineConfig((ctx) => {
       vueRouterMode: 'history', // 'history' gives clean URLs; vercel.json rewrites all routes to index.html
       // vueRouterBase,
 
-      // publicPath: '/',
+      publicPath: '/kitarista/',
       // empty string = no gate (no ACCESS_CODE configured)
       define: {
         'import.meta.env.QCLI_ACCESS_HASH': JSON.stringify(accessHash(accessCode.code)),
