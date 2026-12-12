@@ -24,6 +24,9 @@
 //   3. Всяка следваща заявка се пуска само с валидна бисквитка.
 //   4. Без бисквитка → пренасочване към хъба (/play/<slug>), който проверява
 //      абонамента и връща потребителя обратно с нов токен.
+//   5. ?gbh_api=… (токенът за облачния прогрес) никога не остава в адресната лента:
+//      махаме го от адреса и го слагаме в бисквитка gbh_api (под пътя на книгата),
+//      откъдето SDK-то на книгата го чете (book-sdk/gbh.js).
 // =====================================================================
 
 import { jwtVerify, SignJWT } from 'jose'
@@ -120,6 +123,13 @@ async function guard(request) {
   const cookiePath = pub ? new URL(pub).pathname || '/' : '/'
   const publicUrl = (u) => (pub ? `${pub}${u.pathname}${u.search}` : u.toString())
 
+  // ?gbh_api=… → бисквитка gbh_api, а адресът – без него (за да не се вижда и споделя)
+  const api = url.searchParams.get('gbh_api')
+  url.searchParams.delete('gbh_api')
+  const apiCookie = api
+    ? `gbh_api=${encodeURIComponent(api)}; Path=${cookiePath}; Max-Age=${7 * 24 * 3600}; Secure; SameSite=Lax`
+    : ''
+
   // 1) Идваме от хъба с краткотраен токен
   const handoff = url.searchParams.get('gbh_token')
   if (handoff) {
@@ -144,15 +154,11 @@ async function guard(request) {
         .setExpirationTime(exp)
         .sign(secret)
 
-      return new Response(null, {
-        status: 302,
-        headers: {
-          Location: publicUrl(url),
-          // под пътя на книгата – иначе трите книги на един домейн си презаписват бисквитката
-          'Set-Cookie': `${COOKIE}=${session}; Path=${cookiePath}; Max-Age=${exp - now}; HttpOnly; Secure; SameSite=Lax`,
-          'Cache-Control': 'no-store'
-        }
-      })
+      const headers = new Headers({ Location: publicUrl(url), 'Cache-Control': 'no-store' })
+      // под пътя на книгата – иначе трите книги на един домейн си презаписват бисквитката
+      headers.append('Set-Cookie', `${COOKIE}=${session}; Path=${cookiePath}; Max-Age=${exp - now}; HttpOnly; Secure; SameSite=Lax`)
+      if (apiCookie) headers.append('Set-Cookie', apiCookie)
+      return new Response(null, { status: 302, headers })
     } catch (e) {
       // Невалиден/изтекъл токен – обратно в библиотеката (без цикъл).
       // Причината се вижда във Vercel → проекта на книгата → Logs, търси „[book-guard]“.
@@ -168,6 +174,13 @@ async function guard(request) {
       console.warn(`[book-guard] gbh_token rejected (${slug}): ${why}`)
       return Response.redirect(`${hub}/library?error=book_access&book=${encodeURIComponent(slug)}`, 302)
     }
+  }
+
+  // ?gbh_api без токен (напр. запазен линк) – само чистим адреса
+  if (api && isPageRequest(request)) {
+    const headers = new Headers({ Location: publicUrl(url), 'Cache-Control': 'no-store' })
+    headers.append('Set-Cookie', apiCookie)
+    return new Response(null, { status: 302, headers })
   }
 
   // 2) Вече има сесия
