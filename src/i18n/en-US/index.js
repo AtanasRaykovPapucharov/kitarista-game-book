@@ -33,7 +33,6 @@ export default {
     soundOff: 'Turn sound off',
     volume: 'Volume',
     author: 'About the author',
-    moreBooks: 'More game-books',
     gameBookHub: 'Game Book Hub',
     creators: 'About the creators',
     support: 'Support me',

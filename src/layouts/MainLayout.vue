@@ -327,13 +327,10 @@ const warm = (to) => {
             </q-item-section>
           </q-item>
 
-          <!-- always last: a section of its own, holding the hub's own element.
-               It comes from gamebookhub.com, so it is missing when the book is
-               read offline or the script is blocked; the plain link below is
-               shown only while the element has not been defined. -->
-          <q-item-label header class="drawer-group drawer-group--series">
-            {{ t('nav.moreBooks') }}
-          </q-item-label>
+          <!-- always last, and always in sight: the hub's own element. It comes
+               from gamebookhub.com, so it is missing when the book is read
+               offline or the script is blocked; the plain link below is shown
+               only while the element has not been defined. -->
           <div class="drawer-hub">
             <gbh-hub-link full></gbh-hub-link>
             <a
@@ -402,29 +399,44 @@ const warm = (to) => {
   outline-offset: 3px;
 }
 
+/* The menu is as tall as the drawer and no taller: the list in the middle
+   takes the scrolling, so what is pinned to the foot of it stays in sight at
+   any height of window. This used to be true only on phones. */
 .drawer-content {
-  min-height: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
 }
 
+.drawer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .drawer-footer {
+  flex: none;
   margin-top: auto;
   border-top: 1px solid var(--app-border);
 }
 
-/* the hub's own element, given the room a list item would have */
+/* the hub's own element, in the middle of the foot of the menu */
 .drawer-hub {
-  padding: 2px 16px 6px;
+  display: flex;
+  justify-content: center;
+  padding: 8px 16px 10px;
+  text-align: center;
 }
 
 /* shown only while <gbh-hub-link> has not been defined – that is, when the
    hub's script has not arrived: offline, blocked, or simply slow */
 .drawer-hub__fallback {
   display: none;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  padding: 8px 0;
+  justify-content: center;
+  padding: 2px 0;
   color: var(--app-text);
   text-decoration: none;
 }
@@ -457,20 +469,6 @@ gbh-hub-link:not(:defined) + .drawer-hub__fallback {
   min-width: 3.2em;
   text-align: right;
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-/* phones: header stays put, only the list scrolls */
-.drawer-content.is-mobile {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.drawer-content.is-mobile .drawer-list {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .drawer-head {
