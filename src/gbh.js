@@ -65,6 +65,14 @@ function takeTokenFromUrl() {
   if (token) window.history.replaceState(window.history.state, '', url.toString())
   // пазачът на книгата (book-guard) маха ?gbh_api от адреса и го оставя в бисквитката gbh_api
   if (!token) token = readCookie('gbh_api')
+  // ред в index.html / hub-link.js, който е махнал токена от адреса преди SDK-то, го оставя тук
+  if (!token) {
+    try {
+      token = window.sessionStorage.getItem('gbh_api')
+    } catch {
+      /* няма достъп */
+    }
+  }
   return token
 }
 
