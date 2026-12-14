@@ -8,8 +8,10 @@
 
 const clean = (v) => (typeof v === 'string' ? v.trim() : '')
 
-// the other game-books of the series, on a site of their own
-export const gameBookHub = 'https://game-book-hub.vercel.app'
+// The hub, on its own domain – the same one index.html names as canonical and
+// serves <gbh-hub-link> from. Used where that element cannot be: the author's
+// page, and as the plain link shown when the hub's script has not arrived.
+export const gameBookHub = 'https://gamebookhub.com'
 
 export const creator = {
   name: clean(import.meta.env.QCLI_CREATOR_NAME),

@@ -136,7 +136,16 @@ export default defineConfig((ctx) => {
       // distDir
 
       // extendViteConf (viteConf) {},
-      // viteVuePluginOptions: {},
+      // The hub serves its own <gbh-hub-link> element from gamebookhub.com.
+      // Without this Vue would look for a component of that name and warn on
+      // every render, so anything starting with gbh- is left to the browser.
+      viteVuePluginOptions: {
+        template: {
+          compilerOptions: {
+            isCustomElement: (tag) => tag.startsWith('gbh-'),
+          },
+        },
+      },
 
       // to write components with JSX/TSX:
       // https://v2.quasar.dev/quasar-cli-vite/handling-vite#jsx-tsx

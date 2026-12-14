@@ -327,16 +327,26 @@ const warm = (to) => {
             </q-item-section>
           </q-item>
 
-          <!-- always last: the rest of the series, on a site of its own -->
-          <q-item clickable tag="a" :href="gameBookHub" target="_blank" rel="noopener noreferrer">
-            <q-item-section avatar>
-              <q-icon name="auto_stories" />
-            </q-item-section>
-            <q-item-section>{{ t('author.moreBooks') }}</q-item-section>
-            <q-item-section side>
+          <!-- always last: a section of its own, holding the hub's own element.
+               It comes from gamebookhub.com, so it is missing when the book is
+               read offline or the script is blocked; the plain link below is
+               shown only while the element has not been defined. -->
+          <q-item-label header class="drawer-group drawer-group--series">
+            {{ t('nav.moreBooks') }}
+          </q-item-label>
+          <div class="drawer-hub">
+            <gbh-hub-link full></gbh-hub-link>
+            <a
+              class="drawer-hub__fallback"
+              :href="gameBookHub"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <q-icon name="auto_stories" size="20px" />
+              <span>{{ t('nav.gameBookHub') }}</span>
               <q-icon name="open_in_new" size="15px" />
-            </q-item-section>
-          </q-item>
+            </a>
+          </div>
         </q-list>
       </div>
     </q-drawer>
@@ -401,6 +411,30 @@ const warm = (to) => {
 .drawer-footer {
   margin-top: auto;
   border-top: 1px solid var(--app-border);
+}
+
+/* the hub's own element, given the room a list item would have */
+.drawer-hub {
+  padding: 2px 16px 6px;
+}
+
+/* shown only while <gbh-hub-link> has not been defined – that is, when the
+   hub's script has not arrived: offline, blocked, or simply slow */
+.drawer-hub__fallback {
+  display: none;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  color: var(--app-text);
+  text-decoration: none;
+}
+
+gbh-hub-link:not(:defined) + .drawer-hub__fallback {
+  display: flex;
+}
+
+.drawer-hub__fallback .q-icon {
+  color: var(--app-muted);
 }
 
 .volume-menu {

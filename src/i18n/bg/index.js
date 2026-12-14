@@ -33,6 +33,8 @@ export default {
     soundOff: 'Изключи звука',
     volume: 'Сила на звука',
     author: 'За автора',
+    moreBooks: 'Още книги-игри',
+    gameBookHub: 'Game Book Hub',
     creators: 'За създателите',
     support: 'Подкрепи ме',
     privacy: 'Поверителност',
