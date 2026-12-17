@@ -138,47 +138,47 @@ export default {
     ok: 'Got it',
     sheet: {
       title: 'This is your sheet',
-      text: 'On the right (on a phone, behind the button at the bottom) are your strengths. Skill is how well you play, Inspiration is what keeps you going, Luck helps in a tight corner. The big number at the top is the chapter – as in any book where you choose the way.',
+      text: 'On the right – on a phone, behind the button at the bottom – is everything you carry. Skill is how well your fingers obey you. Inspiration is what keeps you awake. Luck is for the nights when nothing else helps. The big number at the top is the chapter you are in.',
     },
     choice: {
       title: 'The way is yours to choose',
-      text: 'Each line is a different path, and the number beside it is the chapter you will land in. There is no wrong choice – only different stories. The book keeps your path on the sheet.',
+      text: 'Each line leads somewhere else, and the number beside it is the chapter you will open. There is no wrong choice – only stories that stay unread. The book remembers which ones you walked and keeps them on your sheet.',
     },
     test: {
       title: 'A test',
-      text: 'The book rolls two dice and adds them up against your strength. Roll under it and you succeed. That is why higher numbers on the sheet are better – though even the weakest hero can get lucky.',
+      text: "The book throws two dice. Land at or under your strength and you succeed; land above it and you don't. That is why high numbers on the sheet are good. But the weakest hand still lands a shot now and then.",
     },
     roll: {
       title: 'Pure chance',
-      text: 'Nothing is being tested here – the dice are simply thrown and the book goes where they point. Whatever happens, the story carries on.',
+      text: 'Nothing is being tested here. The dice fall and the book goes where they point. Whatever happens, the story carries on – it is used to that.',
     },
     lesson: {
       title: 'A lesson',
-      text: 'Now you really play. Get it right and your Skill grows. Get it wrong and nothing terrible happens – the story moves on and there will be other chances.',
+      text: 'Now you really play. Get it right and your Skill grows. Get it wrong and nothing breaks: every player alive got this wrong before you, and more often.',
     },
     duel: {
       title: 'A duel',
-      text: 'A phrase from him, a phrase from you. Each round you both roll dice and add your Skill; the higher one wins the round. Items on your sheet help, and knowing the answer to the music question gives you the edge.',
+      text: 'A phrase from him, a phrase from you. Each round you both roll dice and add your Skill; the higher takes the round and the lower loses strength. Items on your sheet help. And knowing the answer to the music question starts the round in your favour.',
     },
     item: {
       title: 'Something in your pocket',
-      text: 'What you find goes onto your sheet, under “Items”. Some help in a duel, others open doors later in the story. Don’t spend them lightly.',
+      text: 'What you find goes onto your sheet, under “Items”. Some things weigh in a duel, others open a door many chapters later. The book rarely gives anything for nothing.',
     },
     mission: {
       title: 'A mission from the book',
-      text: 'The book is sending you to the Practice Room – that is the menu on the left. There you play for real and come back with what you learned. The mission waits as long as it takes; nobody is hurrying you.',
+      text: 'The book is sending you to the Practice Room – that is the menu on the left. There you play for real and come back with what you learned. The mission waits as long as it takes; the story is in no hurry.',
     },
     song: {
       title: 'Your own song',
-      text: 'Now you write a verse of your own. This is not decoration: at the end the book asks what you will play in front of people, and you play exactly what you wrote. Songs are kept in your Profile.',
+      text: 'Now you write a verse of your own. This is not decoration: at the end the book asks what you will play in front of people, and you play exactly what is left on the paper. Songs are kept in your Profile.',
     },
     darkness: {
       title: 'The Dark grew',
-      text: 'The Dark grows whenever you take the easy way – someone else’s help instead of your own. The higher it climbs, the stronger the thing you will face at the end. It can fall again, too.',
+      text: "The Dark grows every time you take someone else's hand instead of your own. The higher it climbs, the stronger the thing you will face at the end. It can fall again – more slowly than it rises.",
     },
     inspiration: {
       title: 'Inspiration is falling',
-      text: 'Inspiration is what keeps you going. Reach zero and the guitar falls silent and the adventure ends. Food, rest and good company bring it back.',
+      text: 'Inspiration is what keeps you awake. Reach zero and the guitar falls silent and the adventure ends there. Food, sleep and somebody who listens bring it back.',
     },
   },
   play: {
@@ -460,10 +460,6 @@ export default {
       ask: 'Which interval is it?',
       where: 'Here are the two notes on the neck:',
       names: { i4: 'Major third', i7: 'Fifth', i12: 'Octave' },
-      endingSupport: {
-        supportLine: 'The book is free and has no ads. If you enjoyed it,',
-        supportLink: 'you can support it',
-      },
       hints: { i4: 'like the start of a song', i7: 'like a bell', i12: 'like an echo' },
     },
     rhythm: {
@@ -1388,6 +1384,11 @@ export default {
     streakHelp: 'One missed day does not count. Two in a row end the run.',
     recent: 'You played on {n} of the last {of} days',
   },
+  /* shown under an ending, so it belongs at the top, not inside a lesson */
+  endingSupport: {
+    supportLine: 'The book is free and has no ads. If you enjoyed it,',
+    supportLink: 'you can support it',
+  },
   videos: {
     listen: 'Hear it',
     silence: 'Silence it',
@@ -1404,11 +1405,12 @@ export default {
     back: 'Back to home',
   },
   notFound: {
-    title: 'This page does not exist',
-    back: 'Go to home',
+    title: 'There is no such chapter',
+    lead: 'The book has {sections} sections and this is not one of them. The address may be a letter out – or you may be looking for a chapter nobody has written yet.',
+    back: 'Back to the book',
   },
-  failed: 'Action failed',
-  success: 'Action was successful',
+  failed: 'That did not work',
+  success: 'Done',
   common: {
     save: 'Save',
     cancel: 'Cancel',

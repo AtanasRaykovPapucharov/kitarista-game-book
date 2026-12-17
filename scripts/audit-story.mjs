@@ -13,6 +13,7 @@
      or a person they may never have met;
    - a number written out in the interface that the book has since outgrown
      ("five endings" when there are six);
+   - a chord shape that sounds a note the chord does not contain;
    - the "вие" edition slipping out of grammar.
 
    Two levels. A PROBLEM is wrong – the run fails. A NOTE is something to
@@ -49,6 +50,8 @@ const ALLOWED = new Set([
   'plural:song.lines.sad[5]',
   // the masculine form shown as the example of the masculine form
   'bg-masculine:auth.addressExamples.m',
+  // "читателят сам" – agreeing with a masculine noun, not with the reader
+  'bg-masculine:creators.story',
 ])
 const allowed = (tag) => ALLOWED.has(tag)
 
@@ -475,6 +478,18 @@ for (const key of Object.keys(SECTIONS)) {
   const b = bg.sections[key]
   const e = en.sections[key]
   if (!b || !e) continue
+  // what a reader can be carrying while this section's text is on screen:
+  // everything they could arrive with, plus whatever the section itself gives
+  const mayHere = may[key] && {
+    flags: new Set(may[key].flags),
+    items: new Set(may[key].items),
+  }
+  if (mayHere)
+    for (const eff of SECTIONS[key].effects ?? []) {
+      if (eff.flag) mayHere.flags.add(eff.flag)
+      if (eff.item && !eff.remove) mayHere.items.add(eff.item)
+    }
+
   for (const [lang, t] of [
     ['bg', b],
     ['en', e],
@@ -492,6 +507,24 @@ for (const key of Object.keys(SECTIONS)) {
         problem(
           `para-item:${key}`,
           `${lang} ${key}[${i}]: shown only with item "${p.ifItem}", which is never given`,
+        )
+      // the flag exists, but can it be true *here*? A paragraph behind a
+      // condition no reader can meet at this point is prose nobody sees.
+      // The section's own effects count: they run before its text is shown.
+      if (p.ifFlag && mayHere && !mayHere.flags.has(p.ifFlag))
+        problem(
+          `para-unreachable:${key}:${p.ifFlag}`,
+          `${lang} ${key}[${i}]: "${p.ifFlag}" cannot be set by the time a reader gets here`,
+        )
+      if (p.ifItem && mayHere && !mayHere.items.has(p.ifItem))
+        problem(
+          `para-unreachable:${key}:${p.ifItem}`,
+          `${lang} ${key}[${i}]: "${p.ifItem}" cannot be in hand by the time a reader gets here`,
+        )
+      if (p.ifNotFlag && must[key]?.flags.has(p.ifNotFlag))
+        problem(
+          `para-always:${key}:${p.ifNotFlag}`,
+          `${lang} ${key}[${i}]: "${p.ifNotFlag}" is always set here, so this never shows`,
         )
       if (!p.ifFlag && !p.ifNotFlag && !p.ifItem)
         problem(
@@ -548,6 +581,85 @@ for (const lang of ['bg', 'en']) {
       )
 }
 
+/* ---------- the chords are the chords they are called ----------
+   Every shape is a set of actual pitches. A shape that sounds a note the
+   chord does not contain is wrong however good it looks on the diagram –
+   and that is not visible by reading the file. */
+const chords = (await import('src/helpers/chords.js')).default
+const OPEN_STRING = { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 } // string 1 is the thin E
+const PITCH = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
+const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+const QUALITY = {
+  '': [0, 4, 7],
+  m: [0, 3, 7],
+  5: [0, 7],
+  m5: [0, 7],
+  6: [0, 4, 7, 9],
+  m6: [0, 3, 7, 9],
+  7: [0, 4, 7, 10],
+  m7: [0, 3, 7, 10],
+  maj7: [0, 4, 7, 11],
+  mmaj7: [0, 3, 7, 11],
+  9: [0, 2, 4, 7, 10],
+  m9: [0, 2, 3, 7, 10],
+  11: [0, 2, 4, 5, 7, 10],
+  13: [0, 2, 4, 7, 9, 10],
+  sus2: [0, 2, 7],
+  sus4: [0, 5, 7],
+  '7sus4': [0, 5, 7, 10],
+  add9: [0, 2, 4, 7],
+  madd9: [0, 2, 3, 7],
+  dim: [0, 3, 6],
+  dim7: [0, 3, 6, 9],
+  aug: [0, 4, 8],
+  '7b5': [0, 4, 6, 10],
+  '7diez5': [0, 4, 8, 10],
+  m7b5: [0, 3, 6, 10],
+}
+for (const [name, shapes] of Object.entries(chords)) {
+  const m = name.match(/^([A-G])(diez|bemol)?(.*)$/)
+  const intervals = m && QUALITY[m[3]]
+  if (!intervals) {
+    note(`chord-unknown:${name}`, `the chord "${name}" has a kind this check does not know`)
+    continue
+  }
+  const root = (LETTER[m[1]] + (m[2] === 'diez' ? 1 : m[2] === 'bemol' ? -1 : 0) + 12) % 12
+  const belongs = new Set(intervals.map((i) => (root + i) % 12))
+  for (const shape of shapes) {
+    const sounded = new Set()
+    for (const p of shape.points ?? []) {
+      if (p.fret === null || p.fret === undefined) continue // string not played
+      const open = OPEN_STRING[p.string]
+      if (open === undefined) {
+        problem(`chord-string:${name}`, `${name} [${shape.id}]: there is no string ${p.string}`)
+        continue
+      }
+      sounded.add((open + (p.fret === 0 ? 0 : (shape.firstFret ?? 0) + p.fret)) % 12)
+    }
+    if (!sounded.size) {
+      problem(`chord-silent:${name}`, `${name} [${shape.id}]: no string sounds`)
+      continue
+    }
+    const foreign = [...sounded].filter((pc) => !belongs.has(pc))
+    if (foreign.length)
+      problem(
+        `chord-foreign:${name}:${shape.id}`,
+        `${name} [${shape.id}] at fret ${shape.firstFret}: sounds ${foreign.map((p) => PITCH[p]).join(', ')}, which ${name} does not contain`,
+      )
+    if (!sounded.has(root))
+      note(
+        `chord-rootless:${name}:${shape.id}`,
+        `${name} [${shape.id}]: its root ${PITCH[root]} is not sounded`,
+      )
+  }
+}
+
+/** Every file under a directory, as plain paths. */
+const walk = (dir) =>
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
+
 /* ---------- 8. the interface and the book agree ----------
    A number spelled out in the interface falls behind the book the moment a
    new ending or exercise is added. These texts must take theirs from it. */
@@ -578,6 +690,39 @@ for (const [path, placeholder] of MUST_COUNT)
     }
   }
 
+/* Every key the code asks for by name must be there. A missing one is not a
+   crash: vue-i18n prints the key itself, so the reader is shown
+   "endingSupport.supportLine" where a sentence should have been. */
+const I18N_CALL = /\bt\(\s*'([a-zA-Z][\w.]*)'/g
+for (const file of walk(new URL('src', root).pathname)) {
+  if (!/\.(vue|js)$/.test(file) || file.includes('/i18n/')) continue
+  const text = fs.readFileSync(file, 'utf8')
+  // a component that brings its own messages, or wraps t() with a prefix of
+  // its own, answers its own keys – this check cannot follow it there
+  if (/mergeLocaleMessage|useI18n\(\s*\{[^}]*messages|const t = \(/.test(text)) continue
+  for (const m of text.matchAll(I18N_CALL)) {
+    const key = m[1]
+    if (!key.includes('.')) continue // a plain word is rarely a key
+    if (key.endsWith('.')) continue // the start of a key built at run time
+    for (const [lang, ui] of [
+      ['bg', uiBg],
+      ['en', uiEn],
+    ]) {
+      const value = at(ui, key)
+      if (value === undefined)
+        problem(
+          `i18n-missing:${lang}:${key}`,
+          `${lang}: "${key}" is asked for in ${file.split('/src/')[1]} but is not there`,
+        )
+      else if (typeof value === 'object')
+        problem(
+          `i18n-branch:${lang}:${key}`,
+          `${lang}: "${key}" is a group of keys, not a line of text`,
+        )
+    }
+  }
+}
+
 /* the two interfaces carry the same keys and the same placeholders */
 const flatten = (o, prefix = '', into = new Map()) => {
   for (const [k, v] of Object.entries(o ?? {})) {
@@ -597,13 +742,26 @@ for (const k of flatEn.keys())
 /* Bulgarian addressed to the reader must fit every reader: the book chooses
    between [m|f|n|p], the interface has no such machinery, so it must be
    written so that it needs none. */
-const MASCULINE = /(^|[\s(„])(?:си|сте|беше|бе)\s+(?:не\s+)?[а-я]+(?:ал|ял|ил|ел|ъл)(?![а-я])/u
-for (const [key, v] of flatBg)
-  if (typeof v === 'string' && MASCULINE.test(v))
+const MASCULINE = [
+  // "си направил", "беше чул"
+  /(^|[\s(„])(?:си|сте|беше|бе)\s+(?:не\s+)?[а-я]+(?:ал|ял|ил|ел|ъл)(?![а-я])/u,
+  // and the other way round: "Свирил си", "Минал беше"
+  /(^|[\s(„])[А-Яа-я][а-я]+(?:ал|ял|ил|ъл)\s+(?:си|сте|беше|бе)(?![а-я])/u,
+  // a bare masculine adjective, which in interface copy is nearly always
+  // aimed at the reader: "пишеш го сам", "ако си готов"
+  /(^|[\s(„])(?:сам|готов|сигурен|длъжен|уморен|доволен|свободен|буден|жив|прав|щастлив|спокоен|добър|силен)(?![а-я])/u,
+]
+for (const [key, v] of flatBg) {
+  if (typeof v !== 'string') continue
+  // a word already written with its [m|f|n|p] forms is not the masculine only
+  const bare = v.replace(/\[[^\]]*\]/g, '')
+  const hit = MASCULINE.map((re) => bare.match(re)).find(Boolean)
+  if (hit)
     note(
       `bg-masculine:${key}`,
-      `bg "${key}" speaks to the reader in the masculine only: …${v.match(MASCULINE)[0].trim()}…`,
+      `bg "${key}" speaks to the reader in the masculine only: …${hit[0].trim()}…`,
     )
+}
 
 /* ---------- 9. the "вие" edition ---------- */
 // imported, not read as text: the generated file is a module, and whatever a
@@ -616,7 +774,7 @@ const GRAMMAR = [
   [/(^|\s)[Тт]и(?=\s)/u, 'a "ти" the generator left behind'],
   [/\bтво(?:я|ята|ето|ите|й|е)\b/u, 'a "твой" the generator left behind'],
 ]
-const walk = (o, path = '') => {
+const walkStrings = (o, path = '') => {
   if (typeof o === 'string') {
     for (const [re, why] of GRAMMAR) {
       const m = o.match(re)
@@ -627,11 +785,11 @@ const walk = (o, path = '') => {
       )
       break
     }
-  } else if (Array.isArray(o)) o.forEach((v, i) => walk(v, `${path}[${i}]`))
+  } else if (Array.isArray(o)) o.forEach((v, i) => walkStrings(v, `${path}[${i}]`))
   else if (o && typeof o === 'object')
-    for (const [k, v] of Object.entries(o)) walk(v, path ? `${path}.${k}` : k)
+    for (const [k, v] of Object.entries(o)) walkStrings(v, path ? `${path}.${k}` : k)
 }
-walk(plural)
+walkStrings(plural)
 
 /* ---------- the report ---------- */
 const unique = (list) => [...new Set(list)]

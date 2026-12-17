@@ -44,10 +44,23 @@ export function ensureStory(locale, address) {
  * The story text for a language and a form of address. While the edition is
  * still on its way this is the cover edition, and the fetch is started.
  */
+/* The cover edition has a title and a byline and nothing else, so anything
+   that reaches for a section, an item or an ending before the full text has
+   landed would find nothing there. These empty rooms turn that from a thrown
+   error into a page with no words in it yet, which is what it is. */
+const NO_TEXT_YET = {
+  sections: {},
+  items: {},
+  enemies: {},
+  endings: {},
+  illustrations: {},
+  song: {},
+}
+
 export function storyContent(locale, address) {
   const key = editionKey(locale, address)
   if (loaded[key]) return loaded[key]
-  return key === 'en' ? COVER.en : COVER.bg
+  return { ...NO_TEXT_YET, ...(key === 'en' ? COVER.en : COVER.bg) }
 }
 
 /** True once the reader's edition is in and the book can be read. */

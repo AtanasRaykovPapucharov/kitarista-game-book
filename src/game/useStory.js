@@ -46,7 +46,7 @@ export function useStory() {
   const cast = computed(() => castFor(settings.locale, reader.grammar, reader.name))
   const fmt = (text, save) =>
     interpolate(applyCast(applyGender(text ?? '', gender.value), cast.value), save)
-  const sectionText = (key) => content.value.sections[key] ?? {}
+  const sectionText = (key) => content.value.sections?.[key] ?? {}
 
   return {
     content,
@@ -70,15 +70,15 @@ export function useStory() {
     lockedText: (key, id) => fmt(sectionText(key).locked?.[id] ?? ''),
     outcomeText: (key, id) => fmt(sectionText(key).outcomes?.[id]),
     testText: (key, success) => fmt(sectionText(key)[success ? 'success' : 'failure']),
-    itemName: (id) => fmt(content.value.items[id]?.name ?? id),
-    itemDesc: (id) => fmt(content.value.items[id]?.desc),
-    enemyName: (id) => content.value.enemies[id] ?? id,
+    itemName: (id) => fmt(content.value.items?.[id]?.name ?? id),
+    itemDesc: (id) => fmt(content.value.items?.[id]?.desc),
+    enemyName: (id) => content.value.enemies?.[id] ?? id,
     illustrationAlt: (name) => content.value.illustrations?.[name] ?? '',
     moodName: (mood) => content.value.song?.moods?.[mood]?.name ?? mood,
     moodHint: (mood) => content.value.song?.moods?.[mood]?.hint ?? '',
     lyric: (mood, line) => fmt(content.value.song?.lines?.[mood]?.[line] ?? ''),
     ending: (id) => {
-      const e = content.value.endings[id] ?? { title: id, summary: '' }
+      const e = content.value.endings?.[id] ?? { title: '', summary: '' }
       return { title: fmt(e.title), summary: fmt(e.summary) }
     },
   }
